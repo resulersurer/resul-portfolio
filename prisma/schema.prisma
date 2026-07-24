@@ -42,7 +42,7 @@ model Service {
   title       String
   description String
   price       Float    @default(0)
-  priceUnit   String   @default("USDT")
+  priceUnit   String   @default("TL")
   icon        String   @default("Code2")
   color       String   @default("from-blue-500 to-indigo-600")
   isActive    Boolean  @default(true)

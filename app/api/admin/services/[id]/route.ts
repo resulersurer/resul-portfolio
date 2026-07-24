@@ -18,7 +18,7 @@ export async function PATCH(
     if (title !== undefined) updateData.title = title
     if (description !== undefined) updateData.description = description
     if (price !== undefined) updateData.price = price
-    if (priceUnit !== undefined) updateData.priceUnit = priceUnit
+    if (priceUnit !== undefined) updateData.priceUnit = priceUnit && priceUnit !== 'USDT' ? priceUnit : 'TL'
     if (icon !== undefined) updateData.icon = icon
     if (color !== undefined) updateData.color = color
     if (isActive !== undefined) updateData.isActive = isActive

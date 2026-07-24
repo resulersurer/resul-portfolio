@@ -59,6 +59,8 @@ const ICON_MAP: Record<string, any> = {
   Code2,
 }
 
+const normalizePriceUnit = (value?: string) => (value && value !== 'USDT' ? value : 'TL')
+
 interface Service {
   id: string
   title: string
@@ -97,7 +99,7 @@ export default function Services() {
         ...item,
         id: existing?.id || item.title,
         price: existing?.price ?? 0,
-        priceUnit: existing?.priceUnit || 'USDT',
+        priceUnit: normalizePriceUnit(existing?.priceUnit),
         color: existing?.color || 'from-indigo-500 to-cyan-500',
         iconName: existing?.icon,
       }

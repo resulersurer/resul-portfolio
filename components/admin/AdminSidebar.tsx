@@ -63,7 +63,7 @@ export default function AdminSidebar({
             }`}
           >
             <Wallet className="w-4 h-4" />
-            USDT Ödemeleri
+            TL Ödemeleri
             {pendingPayments > 0 && (
               <span className="ml-auto bg-emerald-500 text-white text-[10px] px-2 py-0.5 rounded-full">{pendingPayments}</span>
             )}

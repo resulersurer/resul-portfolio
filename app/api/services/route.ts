@@ -10,7 +10,12 @@ export async function GET() {
       orderBy: { order: 'asc' },
     })
 
-    return NextResponse.json({ services })
+    const normalizedServices = services.map((service) => ({
+      ...service,
+      priceUnit: service.priceUnit === 'USDT' ? 'TL' : service.priceUnit || 'TL',
+    }))
+
+    return NextResponse.json({ services: normalizedServices })
   } catch (error) {
     console.error('Error fetching public services:', error)
     return NextResponse.json(

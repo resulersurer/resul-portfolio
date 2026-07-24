@@ -12,7 +12,12 @@ export async function GET(request: NextRequest) {
       orderBy: { order: 'asc' },
     })
 
-    return NextResponse.json({ services })
+    const normalizedServices = services.map((service) => ({
+      ...service,
+      priceUnit: service.priceUnit === 'USDT' ? 'TL' : service.priceUnit || 'TL',
+    }))
+
+    return NextResponse.json({ services: normalizedServices })
   } catch (error) {
     console.error('Error fetching services:', error)
     return NextResponse.json(
@@ -43,7 +48,7 @@ export async function POST(request: NextRequest) {
         title,
         description,
         price: price || 0,
-        priceUnit: priceUnit || 'USDT',
+        priceUnit: priceUnit && priceUnit !== 'USDT' ? priceUnit : 'TL',
         icon: icon || 'Code2',
         color: color || 'from-blue-500 to-indigo-600',
         order: order || 0,

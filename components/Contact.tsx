@@ -16,9 +16,9 @@ const PROJECT_TYPES = [
 
 const BUDGET_OPTIONS = [
   'Belirsiz / Görüşülecek',
-  '500 - 1.000 USDT',
-  '1.000 - 2.500 USDT',
-  '2.500 USDT ve üzeri',
+  '500 - 1.000 TL',
+  '1.000 - 2.500 TL',
+  '2.500 TL ve üzeri',
 ]
 
 const TIMELINE_OPTIONS = [

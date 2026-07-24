@@ -17,6 +17,8 @@ export default function ServiceModal({
   service,
   onSubmit
 }: ServiceModalProps) {
+  const normalizedPriceUnit = service?.priceUnit === 'USDT' ? 'TL' : service?.priceUnit || 'TL'
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -75,7 +77,7 @@ export default function ServiceModal({
                 </div>
                 <div className="space-y-2">
                   <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Birim</label>
-                  <input name="priceUnit" defaultValue={service?.priceUnit || 'USDT'} className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:ring-2 focus:ring-indigo-500/50 outline-none" />
+                  <input name="priceUnit" defaultValue={normalizedPriceUnit} className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:ring-2 focus:ring-indigo-500/50 outline-none" />
                 </div>
                 <div className="space-y-2">
                   <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Renk (Tailwind)</label>
