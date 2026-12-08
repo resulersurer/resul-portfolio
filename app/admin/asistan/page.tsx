@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import { assistantName } from '@/lib/assistant-conversation'
 import AdminShell from '@/components/admin/AdminShell'
-import VoiceAssistant from '@/components/admin/VoiceAssistant'
+import LiveAssistant from '@/components/admin/LiveAssistant'
+import TextAssistant from '@/components/admin/TextAssistant'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,9 +12,13 @@ export const metadata: Metadata = {
 }
 
 export default function AdminAssistantPage() {
+  const configured = Boolean(process.env.GEMINI_API_KEY?.trim())
   return (
     <AdminShell activeView="assistant">
-      <VoiceAssistant configured={Boolean(process.env.GEMINI_API_KEY?.trim())} />
+      <div className="space-y-4">
+        <LiveAssistant configured={configured} />
+        <TextAssistant configured={configured} />
+      </div>
     </AdminShell>
   )
 }
