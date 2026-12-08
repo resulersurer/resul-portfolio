@@ -1,8 +1,7 @@
 'use client'
 
-import { motion } from 'framer-motion'
-import { ExternalLink, ChevronRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { ArrowRight, ArrowUpRight, AudioLines, BarChart3, CalendarDays, Headphones, Layers3, UsersRound, Workflow } from 'lucide-react'
 import Image from 'next/image'
 
 interface Project {
@@ -12,8 +11,6 @@ interface Project {
   description: string
   tech: string
   image: string
-  link: string | null
-  github: string | null
 }
 
 const PRODUCT_ORDER = [
@@ -26,140 +23,138 @@ const PRODUCT_ORDER = [
   'Trend Scanner',
 ]
 
-export default function Portfolio() {
-  const [projects, setProjects] = useState<Project[]>([])
-  const [loading, setLoading] = useState(true)
+const productVisuals = new Map([
+  ['Sesli yapay zekâ', { Icon: AudioLines, accent: '#8fc5ff' }],
+  ['Satış operasyonu', { Icon: UsersRound, accent: '#91e6d7' }],
+  ['Süreç otomasyonu', { Icon: Workflow, accent: '#c1b0ff' }],
+  ['Müşteri hizmetleri', { Icon: Headphones, accent: '#f2b8a5' }],
+  ['İş zekâsı', { Icon: BarChart3, accent: '#96c9ee' }],
+  ['Müşteri operasyonu', { Icon: CalendarDays, accent: '#f1d293' }],
+])
 
-  const fetchProjects = async () => {
-    try {
-      const res = await fetch('/api/projects', { cache: 'no-store' })
-      const data = await res.json()
-      if (data.projects) setProjects(data.projects)
-    } catch (err) {
-      console.error('Error fetching projects:', err)
-    } finally {
-      setLoading(false)
-    }
+function ProductVisual({ project }: { project: Project }) {
+  if (project.image && project.image !== '/images/enterprise-technology.webp') {
+    return (
+      <div className="relative aspect-[2/1] overflow-hidden bg-[#10203a]">
+        <Image
+          src={project.image}
+          alt=""
+          fill
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
+          unoptimized={project.image.startsWith('data:')}
+          className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
+        />
+      </div>
+    )
   }
 
+  const { Icon, accent } = productVisuals.get(project.category) ?? { Icon: Layers3, accent: '#aacaff' }
+
+  return (
+    <div
+      aria-hidden="true"
+      className="relative flex aspect-[2/1] items-center justify-center overflow-hidden bg-[#0b1628]"
+      style={{
+        color: accent,
+        backgroundImage: `radial-gradient(ellipse at 50% 85%, ${accent}30, transparent 68%), linear-gradient(90deg, ${accent}18 1px, transparent 1px), linear-gradient(${accent}18 1px, transparent 1px)`,
+        backgroundSize: '100% 100%, 26px 26px, 26px 26px',
+        backgroundPosition: 'center',
+      }}
+    >
+      <div className="absolute aspect-square w-[36%] rounded-full border border-current opacity-20" />
+      <div className="absolute aspect-square w-[47%] rounded-full border border-current opacity-10" />
+      <div className="relative grid h-16 w-16 place-items-center rounded-[18px] border bg-[#10203a] sm:h-[76px] sm:w-[76px]" style={{ borderColor: `${accent}55`, boxShadow: `0 12px 34px #02061780, inset 0 1px ${accent}30` }}>
+        <Icon className="h-8 w-8 sm:h-9 sm:w-9" strokeWidth={1.6} />
+      </div>
+    </div>
+  )
+}
+
+function ProductCard({ project }: { project: Project }) {
+  const technologies = [...new Set(project.tech.split(',').map(value => value.trim()).filter(Boolean))]
+
+  return (
+    <article className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white hover:border-blue-300 motion-safe:transition-colors">
+      <ProductVisual project={project} />
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+        <p className="mb-2 text-xs font-semibold text-blue-800">{project.category}</p>
+        <h3 className="break-words text-xl font-semibold leading-snug tracking-tight text-[#10203a]">
+          {project.title}
+        </h3>
+        <p className="mt-3 break-words text-sm leading-6 text-[#475569]">{project.description}</p>
+        {technologies.length > 0 && (
+          <ul aria-label="Teknolojiler" className="mt-4 flex flex-wrap gap-1.5">
+            {technologies.map(technology => <li key={technology} className="max-w-full break-words rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-[#334155]">{technology}</li>)}
+          </ul>
+        )}
+
+        <div className="mt-auto pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 text-sm font-semibold">
+            <a
+              href={`/projects/${project.id}`}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#10203a] px-3.5 py-2 text-[#fff] hover:bg-[#1d3557]"
+            >
+              Ürünü inceleyin <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+              <span className="sr-only"> · {project.title}</span>
+            </a>
+            <a href={`/#contact?service=${encodeURIComponent(project.title)}`} className="inline-flex min-h-10 items-center gap-1 text-blue-800 hover:underline">
+              Teklif alın <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+              <span className="sr-only"> · {project.title}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </article>
+  )
+}
+
+export default function Portfolio() {
+  const [projects, setProjects] = useState<Project[]>([])
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+
   useEffect(() => {
-    fetchProjects()
+    const controller = new AbortController()
+
+    async function loadProjects() {
+      try {
+        const response = await fetch('/api/projects', { cache: 'no-store', signal: controller.signal })
+        if (!response.ok) throw new Error('Ürünler yüklenemedi')
+        const data = await response.json()
+        if (!Array.isArray(data.projects)) throw new Error('Ürün listesi alınamadı')
+        if (!controller.signal.aborted) {
+          setProjects(data.projects)
+          setStatus('ready')
+        }
+      } catch {
+        if (!controller.signal.aborted) setStatus('error')
+      }
+    }
+
+    void loadProjects()
+    return () => controller.abort()
   }, [])
 
   const sortedProjects = [...projects].sort((a, b) => {
     const aIndex = PRODUCT_ORDER.indexOf(a.title)
     const bIndex = PRODUCT_ORDER.indexOf(b.title)
 
-    if (aIndex === -1 && bIndex === -1) return 0
-    if (aIndex === -1) return 1
-    if (bIndex === -1) return -1
-    return aIndex - bIndex
+    return (aIndex < 0 ? PRODUCT_ORDER.length : aIndex) - (bIndex < 0 ? PRODUCT_ORDER.length : bIndex)
   })
 
   return (
-    <section id="portfolio" className="scroll-mt-20 py-16 sm:py-20 px-5 sm:px-8 lg:px-10 bg-slate-950/50">
-      <div className="max-w-6xl mx-auto">
-        {/* Section Header */}
-        <header className="flex flex-col md:flex-row md:items-end justify-between mb-20 lg:mb-24 gap-10">
-          <div className="max-w-2xl">
-            <motion.h2 
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              className="text-sm font-bold tracking-widest text-indigo-400 uppercase mb-4"
-            >
-              Dijital Ürünler
-            </motion.h2>
-            <motion.h3 
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.1 }}
-              className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight"
-            >
-              Hazır Kurulabilir <span className="gradient-text">Yazılım Ürünleri</span>
-            </motion.h3>
-            <motion.p
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2 }}
-              className="text-gray-400 text-lg sm:text-xl leading-[1.75] mt-7"
-            >
-              Turizmden ajans yönetimine, işletme operasyonlarından veri analizine kadar farklı alanlarda hızlı kurulabilen web ve SaaS ürünleri.
-            </motion.p>
-          </div>
+    <section id="portfolio" aria-labelledby="portfolio-title" className="scroll-mt-20 border-y border-slate-200 bg-[#f8fafc] py-16 sm:py-20">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <header className="mb-8 max-w-2xl">
+          <h2 id="portfolio-title" className="text-3xl font-semibold tracking-tight text-[#10203a] sm:text-4xl">Hazır Kurulabilir Yazılım Ürünleri</h2>
+          <p className="mt-3 leading-7 text-[#475569]">
+            İşletmenizin süreçlerine uyarlanabilen ürünleri inceleyin ve kurulum için teklif alın.
+          </p>
         </header>
-
-        {/* Projects Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10 items-stretch">
-          {sortedProjects.map((project, index) => (
-            <motion.article
-              key={index}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              whileHover={{ y: -4 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.15 }}
-              className="group flex h-full flex-col overflow-hidden rounded-[2rem] border border-black/[0.06] bg-white/[0.82] shadow-[0_20px_60px_rgba(0,0,0,0.06)] transition-all duration-[250ms] ease-out hover:border-black/[0.08] hover:shadow-[0_28px_80px_rgba(0,0,0,0.08)]"
-            >
-              {/* Image Container */}
-              <div className="relative aspect-[16/10] overflow-hidden bg-white">
-                <div className="absolute inset-0 z-10 bg-gradient-to-b from-transparent to-black/[0.04]" />
-                <Image 
-                  src={project.image} 
-                  alt={project.title} 
-                  fill
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  unoptimized={project.image.startsWith('data:')}
-                  className="object-cover filter saturate-[0.96] contrast-[0.98] transition-transform duration-[350ms] ease-out group-hover:scale-[1.025]"
-                />
-                <div className="absolute left-5 top-5 z-20">
-                  <span className="rounded-full border border-black/[0.06] bg-white/75 px-4 py-2 text-xs font-bold uppercase tracking-[0.04em] text-slate-900 backdrop-blur-md">
-                    {project.category}
-                  </span>
-                </div>
-              </div>
-
-              {/* Content */}
-              <div className="flex flex-1 flex-col px-6 pb-8 pt-7 sm:px-8 sm:pb-9 sm:pt-8 lg:px-10 lg:pb-10 lg:pt-9">
-                <h4 className="mb-4 text-[26px] font-bold leading-tight tracking-[-0.02em] text-white transition-colors duration-[250ms] group-hover:text-indigo-400 lg:text-[28px]">
-                  {project.title}
-                </h4>
-                <p className="mb-8 text-base leading-[1.65] text-gray-400 lg:text-[17px]">
-                  {project.description}
-                </p>
-
-                {/* Tech Stack */}
-                <div className="mb-8 flex max-h-[74px] flex-wrap gap-2 overflow-hidden">
-                  {project.tech.split(',').map(t => t.trim()).filter(Boolean).map((t, i) => (
-                    <span key={i} className="rounded-full border border-[rgba(0,113,227,0.10)] bg-indigo-500/10 px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.04em] text-indigo-300">
-                      {t}
-                    </span>
-                  ))}
-                </div>
-
-                {/* Links */}
-                <div className="mt-auto flex flex-col items-stretch gap-3 pt-8 sm:flex-row lg:flex-col xl:flex-row xl:items-center">
-                  <a 
-                    href={`/projects/${project.id}`}
-                    className="flex min-h-[54px] flex-1 items-center justify-center gap-2 rounded-full border border-black/[0.08] bg-white/75 px-5 py-4 text-sm font-bold text-black shadow-[0_8px_24px_rgba(0,0,0,0.04)] transition-all duration-[250ms] hover:border-black/[0.12] hover:bg-white"
-                  >
-                    Ürünü İncele
-                    <ChevronRight className="h-4 w-4" />
-                  </a>
-                  <a 
-                    href={`/#contact?service=${encodeURIComponent(project.title)}`}
-                    className="flex min-h-[54px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#1D1D1F] px-5 py-4 text-sm font-bold text-[#FFFFFF] shadow-[0_8px_24px_rgba(0,0,0,0.05)] transition-all duration-[250ms] hover:bg-black xl:flex-1"
-                    aria-label="Planı konuşalım"
-                  >
-                    Planı Konuşalım
-                    <ExternalLink className="h-4 w-4" />
-                  </a>
-                </div>
-              </div>
-            </motion.article>
-          ))}
+        {status === 'loading' && <p role="status" className="text-sm text-[#475569]">Ürünler yükleniyor…</p>}
+        {status === 'error' && <p role="status" className="text-sm text-[#475569]">Ürünler şu anda yüklenemiyor.</p>}
+        {status === 'ready' && projects.length === 0 && <p className="text-sm text-[#475569]">Henüz yayınlanmış ürün bulunmuyor.</p>}
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {sortedProjects.map(project => <ProductCard key={project.id} project={project} />)}
         </div>
       </div>
     </section>
