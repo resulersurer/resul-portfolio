@@ -31,10 +31,11 @@ function MarginEstimate({ label, salePrice }: { label: string; salePrice: number
   )
 }
 
-function ProductCard({ product, project, onAdd, saving }: {
+function ProductCard({ product, project, onAdd, onPublish, saving }: {
   product: CatalogProduct
   project?: Project
   onAdd: (id: string) => void
+  onPublish: (project: Project) => void
   saving: boolean
 }) {
   return (
@@ -76,16 +77,30 @@ function ProductCard({ product, project, onAdd, saving }: {
           </div>
         </div>
       </details>
-      {!project && (
-        <button type="button" onClick={() => onAdd(product.id)} disabled={saving} className="mt-4 inline-flex w-fit items-center gap-2 rounded-lg border border-blue-200 px-3 py-2 text-sm font-semibold text-blue-800 hover:bg-blue-50 disabled:opacity-50">
-          <Plus aria-hidden="true" className="h-4 w-4" /> Taslak oluştur<span className="sr-only"> · {product.title}</span>
-        </button>
-      )}
+      <div className="mt-4">
+        {!project ? (
+          <button type="button" onClick={() => onAdd(product.id)} disabled={saving} className="inline-flex items-center gap-2 rounded-lg border border-blue-200 px-3 py-2 text-sm font-semibold text-blue-800 hover:bg-blue-50 disabled:opacity-50">
+            <Plus aria-hidden="true" className="h-4 w-4" /> Taslak oluştur<span className="sr-only"> · {product.title}</span>
+          </button>
+        ) : project.isActive ? (
+          <a href="/#portfolio" className="inline-flex items-center gap-1 py-2 text-sm font-semibold text-blue-800 hover:underline">
+            Ana sayfada gör <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+          </a>
+        ) : (
+          <button type="button" onClick={() => onPublish(project)} disabled={saving} className="inline-flex items-center gap-2 rounded-lg bg-[#184ca8] px-3 py-2 text-sm font-semibold text-[#fff] hover:bg-[#143e88] disabled:opacity-50">
+            Ana sayfada yayımla<span className="sr-only"> · {product.title}</span>
+          </button>
+        )}
+      </div>
     </article>
   )
 }
 
-export default function ProductCatalog({ projects, onChange }: { projects: Project[]; onChange: () => Promise<void> }) {
+export default function ProductCatalog({ projects, onChange, onPublish }: {
+  projects: Project[]
+  onChange: () => Promise<void>
+  onPublish: (project: Project) => Promise<Project>
+}) {
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
@@ -112,6 +127,20 @@ export default function ProductCatalog({ projects, onChange }: { projects: Proje
     }
   }
 
+  async function publishProject(project: Project) {
+    setSaving(true)
+    setError('')
+    setMessage('')
+    try {
+      const published = await onPublish(project)
+      setMessage(`${published.title} ana sayfanın Ürünler bölümünde yayımlandı.`)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Ürün yayımlanamadı.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
   return (
     <section aria-labelledby="product-catalog-title" className="mb-10">
       <div className="mb-5 rounded-2xl border border-blue-200 bg-[#edf4ff] p-5 sm:p-6">
@@ -119,6 +148,7 @@ export default function ProductCatalog({ projects, onChange }: { projects: Proje
           <div>
             <h3 id="product-catalog-title" className="text-xl font-semibold text-[#10203a]">Kurumsal ürün kataloğu</h3>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-[#334155]">Önerilen başlangıç teklifleri KDV hariçtir. Tedarikçi fiyatları {catalogReviewedAt} tarihinde incelendi. İşçilik, lisans, kullanım ve destek giderlerini tekliften önce marj hesabına ekleyin.</p>
+            <p className="mt-2 text-sm text-[#334155]">Taslak hazır olduğunda <strong>Ana sayfada yayımla</strong> düğmesiyle Ürünler bölümüne ekleyin.</p>
           </div>
           {productCatalog.some(product => !projectsById.has(product.id)) && (
             <button type="button" onClick={() => void addDrafts('all')} disabled={saving} className="inline-flex items-center gap-2 rounded-lg bg-[#184ca8] px-4 py-2 text-sm font-semibold text-[#fff] hover:bg-[#143e88] disabled:opacity-50">
@@ -134,7 +164,7 @@ export default function ProductCatalog({ projects, onChange }: { projects: Proje
         {error && <p role="alert" className="mt-3 text-sm text-red-800">{error}</p>}
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
-        {productCatalog.map(product => <ProductCard key={product.id} product={product} project={projectsById.get(product.id)} onAdd={addDrafts} saving={saving} />)}
+        {productCatalog.map(product => <ProductCard key={product.id} product={product} project={projectsById.get(product.id)} onAdd={addDrafts} onPublish={publishProject} saving={saving} />)}
       </div>
     </section>
   )

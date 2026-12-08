@@ -80,7 +80,7 @@ export default function AdminDashboard() {
     services, fetchServices, deleteService, loading: servicesLoading 
   } = useAdminServices()
   const { 
-    projects, fetchProjects, deleteProject, loading: projectsLoading 
+    projects, fetchProjects, publishProject, deleteProject, loading: projectsLoading
   } = useAdminProjects()
   const {
     chats, fetchChats, deleteChat, loading: chatsLoading
@@ -430,7 +430,7 @@ export default function AdminDashboard() {
 
               {activeTab === 'projects' && (
                 <>
-                  <ProductCatalog projects={projects} onChange={fetchProjects} />
+                  <ProductCatalog projects={projects} onChange={fetchProjects} onPublish={publishProject} />
                   <h3 className="mb-4 text-lg font-semibold text-white">Portföy kayıtları</h3>
                 </>
               )}

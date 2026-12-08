@@ -25,6 +25,24 @@ export function useAdminProjects() {
     }
   }, [router])
 
+  const publishProject = async (project: Project) => {
+    const response = await fetch(`/api/admin/projects/${encodeURIComponent(project.id)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ isActive: true }),
+    })
+
+    if (response.status === 401) {
+      router.push('/admin/login')
+      throw new Error('Oturum süreniz doldu. Yeniden giriş yapın.')
+    }
+    if (!response.ok) throw new Error('Ürün yayımlanamadı. Tekrar deneyin.')
+
+    const { project: published } = await response.json() as { project: Project }
+    setProjects(current => current.map(item => item.id === published.id ? published : item))
+    return published
+  }
+
   const deleteProject = async (id: string) => {
     try {
       const response = await fetch(`/api/admin/projects/${id}`, { method: 'DELETE' })
@@ -42,6 +60,7 @@ export function useAdminProjects() {
     setProjects,
     loading,
     fetchProjects,
+    publishProject,
     deleteProject
   }
 }

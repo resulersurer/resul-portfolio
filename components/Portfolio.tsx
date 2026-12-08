@@ -32,7 +32,7 @@ export default function Portfolio() {
 
   const fetchProjects = async () => {
     try {
-      const res = await fetch('/api/projects')
+      const res = await fetch('/api/projects', { cache: 'no-store' })
       const data = await res.json()
       if (data.projects) setProjects(data.projects)
     } catch (err) {
@@ -132,9 +132,9 @@ export default function Portfolio() {
 
                 {/* Tech Stack */}
                 <div className="mb-8 flex max-h-[74px] flex-wrap gap-2 overflow-hidden">
-                  {project.tech.split(',').map((t, i) => (
+                  {project.tech.split(',').map(t => t.trim()).filter(Boolean).map((t, i) => (
                     <span key={i} className="rounded-full border border-[rgba(0,113,227,0.10)] bg-indigo-500/10 px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.04em] text-indigo-300">
-                      {t.trim()}
+                      {t}
                     </span>
                   ))}
                 </div>
