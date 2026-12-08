@@ -1,8 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import { Eye, EyeOff, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react'
+import { Eye, EyeOff, FileText, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react'
 import ServiceModal from '@/components/admin/ServiceModal'
+import ServiceQuote from '@/components/admin/ServiceQuote'
 import { findServiceOffer, formatServicePrice, serviceOffers } from '@/lib/service-offerings'
 import type { ServiceInput } from '@/lib/service-offerings'
 import type { Service } from '@/types/admin'
@@ -23,6 +24,7 @@ export default function ServicesTab({ services, loading, loadError, onRefresh, o
   const [search, setSearch] = useState('')
   const [visibility, setVisibility] = useState('all')
   const [editor, setEditor] = useState<{ id?: string; initial?: Partial<ServiceInput> } | null>(null)
+  const [quoteService, setQuoteService] = useState<Service | null>(null)
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState('')
@@ -115,6 +117,7 @@ export default function ServicesTab({ services, loading, loadError, onRefresh, o
                   <p className="mt-2 text-sm font-semibold text-[#10203a]">{service.price > 0 ? formatServicePrice(service.price, service.priceUnit) : 'Kapsam bazlı teklif'}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
+                  <button type="button" disabled={saving || loading} onClick={() => setQuoteService(service)} className={primary}><FileText aria-hidden="true" className="h-4 w-4" /> Teklif hazırla<span className="sr-only"> · {service.title}</span></button>
                   <button type="button" disabled={saving || loading} onClick={() => setEditor({ id: service.id, initial: service })} className={secondary}><Pencil aria-hidden="true" className="h-4 w-4" /> Düzenle<span className="sr-only"> · {service.title}</span></button>
                   <button type="button" disabled={saving || loading} onClick={() => void changeRecord(() => onSave({ isActive: !service.isActive }, service.id), service.isActive ? 'Hizmet yayından kaldırıldı.' : 'Hizmet ana sayfada yayımlandı.')} className={secondary}>
                     {service.isActive ? <EyeOff aria-hidden="true" className="h-4 w-4" /> : <Eye aria-hidden="true" className="h-4 w-4" />}
@@ -135,6 +138,7 @@ export default function ServicesTab({ services, loading, loadError, onRefresh, o
         </ul>
       )}
 
+      {quoteService && <ServiceQuote services={services} initialService={quoteService} onClose={() => setQuoteService(null)} />}
       {editor && <ServiceModal initial={editor.initial} editing={Boolean(editor.id)} onClose={() => setEditor(null)} onSubmit={async data => {
         await onSave(data, editor.id)
         setEditor(null)

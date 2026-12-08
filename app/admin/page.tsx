@@ -497,6 +497,7 @@ export default function AdminDashboard() {
         {selectedMessage && (
           <MessageDetailModal 
             message={selectedMessage}
+            services={services}
             onClose={() => setSelectedMessage(null)}
             onToggleRead={toggleRead}
             onDelete={(id) => { setSelectedMessage(null); openConfirmDelete(id, 'message'); }}

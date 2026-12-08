@@ -1,12 +1,15 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { X, User, Calendar, Smartphone, Trash2 } from 'lucide-react'
-import { Message } from '@/types/admin'
+import { useState } from 'react'
+import { X, User, Calendar, Smartphone, Trash2, FileText } from 'lucide-react'
+import type { Message, Service } from '@/types/admin'
 import { formatDate } from '@/lib/utils'
+import ServiceQuote from '@/components/admin/ServiceQuote'
 
 interface MessageDetailModalProps {
   message: Message
+  services: Service[]
   onClose: () => void
   onToggleRead: (id: string, read: boolean) => void
   onDelete: (id: string) => void
@@ -14,10 +17,13 @@ interface MessageDetailModalProps {
 
 export default function MessageDetailModal({
   message,
+  services,
   onClose,
   onToggleRead,
   onDelete
 }: MessageDetailModalProps) {
+  const [quoteOpen, setQuoteOpen] = useState(false)
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -100,7 +106,14 @@ export default function MessageDetailModal({
           </div>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setQuoteOpen(true)}
+            className="inline-flex items-center gap-2 rounded-lg bg-[#184ca8] px-3 py-2 text-sm font-semibold text-[#fff] hover:bg-[#143e88]"
+          >
+            <FileText aria-hidden="true" className="h-4 w-4" /> Teklif hazırla
+          </button>
           <button
             onClick={() => onToggleRead(message.id, message.read)}
             className="flex-1 py-3 px-4 rounded-xl bg-indigo-500/10 text-indigo-400 font-medium text-sm hover:bg-indigo-500/20 transition-all"
@@ -114,6 +127,7 @@ export default function MessageDetailModal({
             <Trash2 className="w-5 h-5" />
           </button>
         </div>
+        {quoteOpen && <ServiceQuote services={services} message={message} onClose={() => setQuoteOpen(false)} />}
       </motion.div>
     </motion.div>
   )
