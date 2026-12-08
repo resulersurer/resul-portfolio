@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, ArrowUpRight, AudioLines, BarChart3, CalendarDays, Headphones, Layers3, UsersRound, Workflow } from 'lucide-react'
 import Image from 'next/image'
+import { getProductCover, sharedCatalogCover } from '@/lib/product-cover'
 
 interface Project {
   id: string
@@ -33,15 +34,16 @@ const productVisuals = new Map([
 ])
 
 function ProductVisual({ project }: { project: Project }) {
-  if (project.image && project.image !== '/images/enterprise-technology.webp') {
+  const cover = getProductCover(project.id, project.image)
+  if (cover !== sharedCatalogCover) {
     return (
-      <div className="relative aspect-[2/1] overflow-hidden bg-[#10203a]">
+      <div className="relative aspect-[3/2] overflow-hidden bg-[#10203a]">
         <Image
-          src={project.image}
+          src={cover}
           alt=""
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
-          unoptimized={project.image.startsWith('data:')}
+          unoptimized={cover.startsWith('data:')}
           className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
         />
       </div>
@@ -53,7 +55,7 @@ function ProductVisual({ project }: { project: Project }) {
   return (
     <div
       aria-hidden="true"
-      className="relative flex aspect-[2/1] items-center justify-center overflow-hidden bg-[#0b1628]"
+      className="relative flex aspect-[3/2] items-center justify-center overflow-hidden bg-[#0b1628]"
       style={{
         color: accent,
         backgroundImage: `radial-gradient(ellipse at 50% 85%, ${accent}30, transparent 68%), linear-gradient(90deg, ${accent}18 1px, transparent 1px), linear-gradient(${accent}18 1px, transparent 1px)`,

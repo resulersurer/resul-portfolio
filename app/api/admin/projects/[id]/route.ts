@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { isAuthenticated } from '@/lib/auth'
 import { parseProjectRequest } from '@/lib/project-images'
+import { getProductCover } from '@/lib/product-cover'
 
 // PATCH /api/admin/projects/[id] - Update project
 export async function PATCH(
@@ -31,7 +32,10 @@ export async function PATCH(
       data: updateData,
     })
 
-    return NextResponse.json({ success: true, project })
+    return NextResponse.json({
+      success: true,
+      project: { ...project, image: getProductCover(project.id, project.image) },
+    })
   } catch (error) {
     console.error('Error updating project:', error)
 

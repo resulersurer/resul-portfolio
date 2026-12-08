@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { isAuthenticated } from '@/lib/auth'
 import { parseProjectRequest } from '@/lib/project-images'
+import { getProductCover } from '@/lib/product-cover'
 
 // GET /api/admin/projects - Get all projects (admin only)
 export async function GET(request: NextRequest) {
@@ -13,7 +14,12 @@ export async function GET(request: NextRequest) {
       orderBy: { order: 'asc' },
     })
 
-    return NextResponse.json({ projects })
+    return NextResponse.json({
+      projects: projects.map(project => ({
+        ...project,
+        image: getProductCover(project.id, project.image),
+      })),
+    })
   } catch (error) {
     console.error('Error fetching projects:', error)
     return NextResponse.json(

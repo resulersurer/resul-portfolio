@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { getProductCover } from '@/lib/product-cover'
 import Link from 'next/link'
 import { ArrowLeft, ExternalLink, CheckCircle, Activity, Layout, Terminal, Code2 } from 'lucide-react'
 import Navigation from '@/components/Navigation'
@@ -121,7 +122,7 @@ async function getProject(slug: string) {
         businessResult: 'Bu dijital ürün, iş süreçlerini optimize etmek ve verimliliği artırmak amacıyla özel olarak geliştirilmiştir.',
         github: dbProject.github || '',
         link: dbProject.link || '#',
-        image: dbProject.image,
+        image: getProductCover(dbProject.id, dbProject.image),
         relatedService: `/#contact?service=${encodeURIComponent(dbProject.title)}`,
         isMock: false,
       }
@@ -237,7 +238,7 @@ export default async function CaseStudyPage({ params }: Props) {
         </header>
 
         {project.image && (
-          <div className="relative w-full aspect-[21/9] rounded-[2rem] overflow-hidden border border-white/10 mb-16 shadow-2xl">
+          <div className={`relative w-full rounded-[2rem] overflow-hidden border border-white/10 mb-16 shadow-2xl ${project.image.startsWith('/images/products/') ? 'aspect-[3/2]' : 'aspect-[21/9]'}`}>
             <Image 
               src={project.image} 
               alt={project.title} 
@@ -247,7 +248,9 @@ export default async function CaseStudyPage({ params }: Props) {
               unoptimized={project.image.startsWith('data:')}
               className="object-cover filter saturate-[0.96] contrast-[0.98]"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
+            {!project.image.startsWith('/images/products/') && (
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
+            )}
           </div>
         )}
 

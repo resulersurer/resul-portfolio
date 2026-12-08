@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { isAuthenticated } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { productCatalog } from '@/lib/product-catalog'
+import { getProductCover } from '@/lib/product-cover'
 
 export async function POST(request: NextRequest) {
   const unauthorized = await isAuthenticated(request)
@@ -22,7 +23,7 @@ export async function POST(request: NextRequest) {
         category,
         description: `${description} ${scope}`,
         tech: '',
-        image: '/images/enterprise-technology.webp',
+        image: getProductCover(id),
         isActive: false,
         order: productCatalog.findIndex(product => product.id === id),
       })),
