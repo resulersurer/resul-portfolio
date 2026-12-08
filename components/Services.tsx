@@ -1,110 +1,83 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { motion } from 'framer-motion'
-import { ArrowRight, Bot, Code2, Globe, LayoutDashboard, Rocket, Server, Settings } from 'lucide-react'
+import { ArrowUpRight, Bot, Globe, LayoutDashboard, Rocket, Server, Settings } from 'lucide-react'
 
 const SERVICE_ITEMS = [
   {
-    title: 'SaaS MVP Geliştirme',
-    slug: '/services/saas-mvp-gelistirme',
-    icon: Rocket,
-    description: 'Next.js ve Vercel ile fikrinizi hızlıca çalışan, yayına hazır bir SaaS MVP’ye dönüştürüyorum.',
-    cta: 'Hızlı MVP Planı Al',
-  },
-  {
-    title: 'AI Otomasyon Sistemleri',
-    slug: '/services/ai-otomasyon',
-    icon: Bot,
-    description: 'Tekrar eden iş süreçlerinizi AI destekli otomasyonlarla hızlandırıp daha verimli hale getiriyorum.',
-    cta: 'AI Otomasyon Fikrim İçin Görüşme Planla',
-  },
-  {
     title: 'Next.js İşletme Web Sitesi',
+    label: 'Kurumsal web siteleri',
     slug: '/services/nextjs-isletme-web-sitesi',
-    icon: Globe,
-    description: 'İşletmeniz için modern, hızlı, mobil uyumlu ve dönüşüm odaklı web sitesi hazırlıyorum.',
-    cta: 'İşletmeme Uygun Web Planını Bul',
+    Icon: Globe,
+    description: 'Hizmetlerinizi tanıtan, mobil uyumlu ve müşterilerin size kolayca ulaşmasını sağlayan web siteleri.',
+  },
+  {
+    title: 'SaaS MVP Geliştirme',
+    label: 'Özel yazılım ve SaaS',
+    slug: '/services/saas-mvp-gelistirme',
+    Icon: Rocket,
+    description: 'İş fikrinizi test edebileceğiniz ilk sürümden büyüyen dijital ürünlere kadar ihtiyaca özel geliştirme.',
   },
   {
     title: 'Admin Panel & Dashboard',
+    label: 'Yönetim panelleri',
     slug: '/services/admin-panel-dashboard',
-    icon: LayoutDashboard,
-    description: 'Müşteri, sipariş, operasyon ve verilerinizi tek panelden yönetebileceğiniz özel dashboard geliştiriyorum.',
-    cta: 'Operasyon Panelimi Planlayalım',
+    Icon: LayoutDashboard,
+    description: 'Müşteri, sipariş ve operasyon verilerini tek yerden takip edebileceğiniz yönetim ekranları.',
+  },
+  {
+    title: 'AI Otomasyon Sistemleri',
+    label: 'Yapay zekâ ve otomasyon',
+    slug: '/services/ai-otomasyon',
+    Icon: Bot,
+    description: 'Tekrar eden işleri otomatikleştiren ve mevcut uygulamalarınızı birbirine bağlayan iş akışları.',
   },
   {
     title: 'Vercel Danışmanlık',
+    label: 'Bulut ve yayın altyapısı',
     slug: '/services/vercel-danismanlik',
-    icon: Server,
-    description: 'Next.js projelerinizi Vercel üzerinde performanslı, güvenli ve ölçeklenebilir şekilde yayına almanıza destek oluyorum.',
-    cta: 'Vercel Kurulum Desteği Al',
+    Icon: Server,
+    description: 'Web uygulamalarınız için kurulum, yayına alma ve performans iyileştirme desteği.',
   },
   {
     title: 'Hazır SaaS Ürünleri',
+    label: 'Hazır yazılım çözümleri',
     slug: '/services/hazir-saas-urunleri',
-    icon: Settings,
-    description: 'İşletmenize uyarlanabilen hazır SaaS altyapılarıyla daha hızlı ve ekonomik yayına çıkmanızı sağlıyorum.',
-    cta: 'Uygun Ürünü Bulalım',
+    Icon: Settings,
+    description: 'Markanıza ve iş süreçlerinize uyarlanabilen, kuruluma hazır uygulamalar.',
   },
 ]
-
-const ICON_MAP: Record<string, any> = {
-  Rocket,
-  Bot,
-  Globe,
-  LayoutDashboard,
-  Settings,
-  Server,
-  Code2,
-}
 
 const normalizePriceUnit = (value?: string) => (value && value !== 'USDT' ? value : 'TL')
 
 interface Service {
-  id: string
   title: string
-  description: string
   price: number
   priceUnit: string
-  icon: string
-  color: string
 }
 
 export default function Services() {
   const [services, setServices] = useState<Service[]>([])
-  const [loading, setLoading] = useState(true)
-
-  const fetchServices = async () => {
-    try {
-      const res = await fetch('/api/services')
-      const data = await res.json()
-      if (data.services) setServices(data.services)
-    } catch (err) {
-      console.error('Error fetching services:', err)
-    } finally {
-      setLoading(false)
-    }
-  }
 
   useEffect(() => {
-    fetchServices()
+    const controller = new AbortController()
+
+    async function loadServices() {
+      try {
+        const response = await fetch('/api/services', { signal: controller.signal })
+        if (!response.ok) return
+        const data = await response.json()
+        if (!controller.signal.aborted && Array.isArray(data.services)) setServices(data.services)
+      } catch (error) {
+        if (!controller.signal.aborted) console.error('Hizmet fiyatları yüklenemedi:', error)
+      }
+    }
+
+    void loadServices()
+    return () => controller.abort()
   }, [])
 
-  const displayServices = useMemo(() => {
-    return SERVICE_ITEMS.map((item, index) => {
-      const existing = services.find((service) => service.title === item.title) || services[index]
-
-      return {
-        ...item,
-        id: existing?.id || item.title,
-        price: existing?.price ?? 0,
-        priceUnit: normalizePriceUnit(existing?.priceUnit),
-        color: existing?.color || 'from-indigo-500 to-cyan-500',
-        iconName: existing?.icon,
-      }
-    })
-  }, [services])
+  const prices = useMemo(() => new Map(services.map(service => [service.title, service])), [services])
 
   const requestQuote = (serviceTitle: string) => {
     const encodedService = encodeURIComponent(serviceTitle)
@@ -114,105 +87,41 @@ export default function Services() {
   }
 
   return (
-    <section id="services" className="py-24 sm:py-28 lg:py-36 px-5 sm:px-8 lg:px-10 relative">
-      <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+    <section id="services" className="scroll-mt-20 bg-white py-16 sm:py-20">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="mb-8 max-w-2xl">
+          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Teknoloji hizmetlerimiz</h2>
+          <p className="mt-3 leading-7 text-[#475569]">Müşterilerinize ulaşmak, operasyonlarınızı yönetmek ve yeni dijital ürünler geliştirmek için ihtiyaç duyduğunuz yazılım hizmetleri.</p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {SERVICE_ITEMS.map(({ title, label, slug, Icon, description }) => {
+            const service = prices.get(title)
 
-      <div className="max-w-6xl mx-auto">
-        <header className="text-center mb-20 lg:mb-24">
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-sm font-bold tracking-widest text-indigo-400 uppercase mb-4"
-          >
-            Yazılım Hizmetleri
-          </motion.h2>
-          <motion.h3
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-7 leading-tight"
-          >
-            SaaS, web sistemleri ve <span className="gradient-text">AI otomasyon</span>
-          </motion.h3>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
-            className="text-gray-400 text-lg sm:text-xl max-w-3xl mx-auto leading-[1.75]"
-          >
-            SaaS MVP geliştirme, işletme web siteleri, admin paneller ve AI destekli otomasyonlarla dijital süreçlerinizi hızlandırıyorum.
-          </motion.p>
-        </header>
-
-        {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 lg:gap-12">
-            {[1, 2, 3].map((item) => (
-              <div key={item} className="h-[420px] rounded-3xl glass border border-white/5 animate-pulse" />
-            ))}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {displayServices.map((service, index) => {
-              const Icon = service.icon || ICON_MAP[service.iconName || ''] || Code2
-
-              return (
-                <motion.article
-                  key={service.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                  whileHover={{ y: -8 }}
-                  className="group relative p-8 sm:p-10 rounded-3xl glass border border-white/5 hover:border-indigo-400/30 transition-all duration-500 overflow-hidden flex flex-col min-h-[440px] shadow-xl shadow-black/5 hover:shadow-indigo-500/10"
-                >
-                  <div className={`absolute -right-10 -top-10 w-32 h-32 bg-gradient-to-br ${service.color} opacity-0 group-hover:opacity-25 blur-3xl transition-opacity duration-500`} />
-
-                  <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${service.color} p-0.5 mb-7 shadow-lg shadow-black/20 transition-transform duration-500 group-hover:scale-105`}>
-                    <div className="w-full h-full rounded-2xl bg-slate-950 flex items-center justify-center">
-                      <Icon className="w-7 h-7 text-white" />
-                    </div>
-                  </div>
-
-                  <h4 className="text-xl font-bold text-white mb-3 group-hover:text-indigo-300 transition-colors duration-300">
-                    {service.title}
-                  </h4>
-
-                  <p className="text-gray-400 leading-relaxed text-sm flex-grow">
-                    {service.description}
+            return (
+              <article key={slug} className="flex flex-col rounded-2xl border border-slate-200 bg-[#f8fafc] p-6">
+                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100 text-blue-700">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <h3 className="text-lg font-semibold">{label}</h3>
+                <p className="mt-2 flex-1 text-sm leading-6 text-[#475569]">{description}</p>
+                {service && service.price > 0 && (
+                  <p className="mt-3 text-sm font-semibold text-[#334155]">
+                    Başlangıç fiyatı {service.price.toLocaleString('tr-TR')} {normalizePriceUnit(service.priceUnit)}
                   </p>
-
-                  <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
-                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                      <span className="text-xs font-bold text-gray-500 uppercase tracking-widest">Başlangıç:</span>
-                      <span className="text-2xl font-black text-white">{service.price}</span>
-                      <span className="text-xs font-bold text-gray-500 uppercase tracking-widest">{service.priceUnit}</span>
-                    </div>
-                  </div>
-
-                  <button
-                    onClick={() => requestQuote(service.title)}
-                    className="mt-5 w-full min-h-[58px] py-4 px-5 rounded-xl bg-white text-slate-950 font-bold text-sm hover:bg-indigo-50 transition-all duration-300 flex items-center justify-center gap-2 group/button text-center leading-snug"
-                  >
-                    {service.cta}
-                    <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover/button:translate-x-1" />
-                  </button>
-
-                  <a
-                    href={service.slug}
-                    className="mt-3 text-center text-sm font-bold text-indigo-300 hover:text-white transition-colors"
-                  >
-                    Hizmet detaylarını incele
+                )}
+                <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-200 pt-4 text-sm font-semibold">
+                  <a href={slug} className="inline-flex items-center gap-1 text-blue-700 hover:underline">
+                    Hizmeti inceleyin <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    <span className="sr-only"> — {label}</span>
                   </a>
-
-                  <div className="absolute bottom-0 left-0 w-0 h-1 bg-gradient-to-r from-transparent via-indigo-500 to-transparent group-hover:w-full transition-all duration-700" />
-                </motion.article>
-              )
-            })}
-          </div>
-        )}
+                  <button type="button" onClick={() => requestQuote(title)} className="text-[#334155] hover:underline">
+                    Teklif alın <span className="sr-only"> — {label}</span>
+                  </button>
+                </div>
+              </article>
+            )
+          })}
+        </div>
       </div>
     </section>
   )

@@ -57,7 +57,7 @@ export default function Portfolio() {
   })
 
   return (
-    <section id="portfolio" className="py-24 sm:py-28 lg:py-36 px-5 sm:px-8 lg:px-10 bg-slate-950/50">
+    <section id="portfolio" className="scroll-mt-20 py-16 sm:py-20 px-5 sm:px-8 lg:px-10 bg-slate-950/50">
       <div className="max-w-6xl mx-auto">
         {/* Section Header */}
         <header className="flex flex-col md:flex-row md:items-end justify-between mb-20 lg:mb-24 gap-10">
@@ -89,16 +89,6 @@ export default function Portfolio() {
               Turizmden ajans yönetimine, işletme operasyonlarından veri analizine kadar farklı alanlarda hızlı kurulabilen web ve SaaS ürünleri.
             </motion.p>
           </div>
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-          >
-            <a href="#" className="group flex items-center gap-2 text-white font-semibold hover:text-indigo-400 transition-colors">
-              Tüm Ürünleri Gör
-              <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </a>
-          </motion.div>
         </header>
 
         {/* Projects Grid */}

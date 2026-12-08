@@ -21,7 +21,7 @@ export default function Footer() {
           <div>
             <p className="text-sm font-bold text-indigo-400 uppercase tracking-widest mb-1">Ürününüzü Konuşalım</p>
             <h3 className="text-2xl font-black text-white">Uygun Yazılım Çözümünü Birlikte Netleştirelim</h3>
-            <p className="text-gray-400 mt-1 text-sm">Next.js web sitesi, SaaS MVP, admin panel veya AI otomasyon ihtiyacınızı değerlendirelim.</p>
+            <p className="text-gray-400 mt-1 text-sm">Web sitesi, özel yazılım, bulut altyapısı veya otomasyon ihtiyacınızı değerlendirelim.</p>
           </div>
           <Link
             href="/#contact"
@@ -45,12 +45,12 @@ export default function Footer() {
               </Link>
             </motion.div>
             <p className="text-gray-400 text-base leading-relaxed max-w-sm">
-              Next.js, Vercel ve AI otomasyonlarla işletmeler için hızlı yayına alınabilen SaaS MVP’leri, admin paneller, web siteleri ve dijital ürün sistemleri geliştiriyorum.
+              Ersürer Yazılım ve Teknoloji olarak her sektörden işletme için web, özel yazılım, bulut altyapısı ve otomasyon çözümleri geliştiriyoruz.
             </p>
             {/* Social Links — prominent */}
             <div className="space-y-3">
               <p className="text-xs font-bold text-gray-500 uppercase tracking-widest">Profesyonel Profiller</p>
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 <a
                   href="https://github.com/resulersurr"
                   target="_blank"
@@ -111,8 +111,8 @@ export default function Footer() {
               {[
                 { name: 'Blog Yazıları', href: '/blog' },
                 { name: 'Dijital Ürünler', href: '/#portfolio' },
-                { name: 'Canlı Konum Takip', href: '/#portfolio' },
-                { name: 'Admin Panel & Dashboard', href: '/#services' },
+                { name: 'Sektörel Çözümler', href: '/#sectors' },
+                { name: 'Kurumsal', href: '/#about' },
                 { name: 'İletişim', href: '/#contact' },
               ].map((link) => (
                 <li key={link.name}>
@@ -129,7 +129,7 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex flex-col md:flex-row items-center gap-4 text-gray-500 text-sm">
-            <p>© {currentYear} Resul Ersürer. Tüm hakları saklıdır.</p>
+            <p>© {currentYear} Ersürer Yazılım ve Teknoloji. Tüm hakları saklıdır.</p>
           </div>
           <div className="flex items-center gap-4">
             <motion.button

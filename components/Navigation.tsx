@@ -1,135 +1,70 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { Menu, X } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { usePathname } from 'next/navigation'
+import { useState } from 'react'
+import { ArrowUpRight, Menu, X } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 
+const links = [
+  { label: 'Hizmetler', href: '/#services' },
+  { label: 'Sektörler', href: '/#sectors' },
+  { label: 'Ürünler', href: '/#portfolio' },
+  { label: 'Kurumsal', href: '/#about' },
+  { label: 'Blog', href: '/blog' },
+]
+
 export default function Navigation() {
-  const [isOpen, setIsOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20)
-    }
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
-
-  const navItems = [
-    { label: 'Hizmetler', href: '/#services' },
-    { label: 'Portfolyo', href: '/#portfolio' },
-    { label: 'Blog', href: '/blog' },
-    { label: 'Hakkımda', href: '/#about' },
-    { label: 'İletişim', href: '/#contact' },
-  ]
+  const pathname = usePathname()
+  const [menuPath, setMenuPath] = useState<string | null>(null)
+  const isOpen = menuPath === pathname
 
   return (
-    <nav 
-      className={`fixed top-0 w-full z-50 transition-all duration-500 ${
-        scrolled 
-          ? 'py-3 bg-black/40 backdrop-blur-md border-b border-white/5' 
-          : 'py-5 bg-transparent'
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center">
-          <motion.div 
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="flex-shrink-0"
-          >
-            <Link href="/" className="flex items-center gap-2 group">
-              <Image 
-                src="/images/logo.png" 
-                alt="Ersürer Logo" 
-                width={144} 
-                height={36} 
-                className="h-9 w-auto transition-transform duration-300 group-hover:scale-110" 
-              />
-            </Link>
-          </motion.div>
-
-          {/* Desktop Navigation */}
-          <div className="hidden md:block">
-            <div className="flex items-center space-x-1">
-              {navItems.map((item, index) => (
-                <motion.div
-                  key={item.label}
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                >
-                  <Link
-                    href={item.href}
-                    className="text-gray-300 hover:text-white px-4 py-2 text-sm font-medium transition-all duration-300 rounded-full hover:bg-white/5 inline-block"
-                  >
-                    {item.label}
-                  </Link>
-                </motion.div>
-              ))}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="ml-4"
-              >
-                <Link
-                  href="/#contact"
-                  className="px-6 py-2 rounded-full gradient-bg text-white text-sm font-semibold shadow-lg shadow-indigo-500/20 transition-all duration-300 block"
-                >
-                  Proje Analizi Al
-                </Link>
-              </motion.div>
-            </div>
-          </div>
-
-          {/* Mobile menu button */}
-          <div className="md:hidden flex items-center">
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="text-gray-300 hover:text-white p-2 rounded-lg bg-white/5 border border-white/10"
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
+      <div className="relative mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-5 px-5 sm:px-8">
+        <Link href="/" onClick={() => setMenuPath(null)} className="inline-flex items-center gap-2.5 text-[#10203a]">
+          <Image src="/images/logo2.png" alt="" width={36} height={36} className="h-9 w-9 object-contain" />
+          <span className="text-base font-bold leading-tight">
+            Ersürer
+            <span className="block text-[11px] font-medium text-[#475569]">Yazılım ve Teknoloji</span>
+          </span>
+        </Link>
+        <nav aria-label="Ana menü" className="hidden items-center gap-5 lg:flex">
+          {links.map(({ label, href }) => (
+            <Link key={href} href={href} className="text-sm font-medium text-[#334155] hover:text-blue-700">{label}</Link>
+          ))}
+        </nav>
+        <Link href="/#contact" className="hidden items-center gap-2 rounded-lg bg-[#10203a] px-4 py-2.5 text-sm font-semibold text-[#fff] hover:bg-[#1d3557] lg:inline-flex">
+          İletişim <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+        <button
+          type="button"
+          aria-expanded={isOpen}
+          aria-controls="mobile-main-menu"
+          aria-label={isOpen ? 'Menüyü kapat' : 'Menüyü aç'}
+          onClick={() => setMenuPath(isOpen ? null : pathname)}
+          className="rounded-lg border border-slate-200 p-2 text-[#10203a] lg:hidden"
+        >
+          {isOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+        </button>
+        <nav
+          id="mobile-main-menu"
+          aria-label="Mobil ana menü"
+          hidden={!isOpen}
+          className="absolute inset-x-0 top-full border-b border-slate-200 bg-white px-5 py-3 lg:hidden"
+        >
+          {[...links, { label: 'İletişim', href: '/#contact' }].map(({ label, href }) => (
+            <Link
+              key={href}
+              href={href}
+              onClick={() => setMenuPath(null)}
+              className="block rounded-lg px-3 py-2.5 text-sm font-medium text-[#334155] hover:bg-slate-100"
             >
-              {isOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
-          </div>
-        </div>
+              {label}
+            </Link>
+          ))}
+        </nav>
       </div>
-
-      {/* Mobile Navigation */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div 
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-black/90 backdrop-blur-xl border-b border-white/5 overflow-hidden"
-          >
-            <div className="px-4 pt-2 pb-6 space-y-2">
-              {navItems.map((item) => (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  className="text-gray-300 hover:text-white block px-4 py-3 text-lg font-medium rounded-xl hover:bg-white/5 transition-all duration-200"
-                  onClick={() => setIsOpen(false)}
-                >
-                  {item.label}
-                </Link>
-              ))}
-              <Link
-                href="/#contact"
-                className="block w-full text-center px-4 py-4 mt-4 rounded-xl gradient-bg text-white font-bold hover:opacity-90 transition-opacity"
-                onClick={() => setIsOpen(false)}
-              >
-                Proje Analizi Al
-              </Link>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </nav>
+    </header>
   )
 }

@@ -162,7 +162,7 @@ export default function Contact() {
   }
 
   return (
-    <section id="contact" className="py-24 sm:py-28 lg:py-36 px-5 sm:px-8 lg:px-10 relative overflow-hidden">
+    <section id="contact" className="scroll-mt-20 py-16 sm:py-20 px-5 sm:px-8 lg:px-10 relative overflow-hidden">
       <div className="absolute -bottom-40 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-indigo-500/10 rounded-full blur-[120px] -z-10" />
 
       <div className="max-w-6xl mx-auto">
@@ -175,10 +175,10 @@ export default function Contact() {
           >
             <h2 className="text-sm font-bold tracking-widest text-indigo-400 uppercase mb-4">İletişim</h2>
             <h3 className="text-4xl sm:text-6xl lg:text-7xl font-black text-white mb-10 leading-tight">
-              İşletmeniz İçin Uygun <span className="gradient-text">Yazılım Çözümünü</span> Birlikte Belirleyelim
+              Projenizi birlikte planlayalım
             </h3>
             <p className="text-gray-400 text-lg sm:text-xl leading-[1.75] mb-12 max-w-lg">
-              Hazır ürünler, SaaS MVP geliştirme, işletme web siteleri veya AI otomasyon ihtiyaçlarınız için benimle iletişime geçin. İhtiyacınıza en uygun çözümü birlikte netleştirelim.
+              Sektörünüzü, hedefinizi ve çözmek istediğiniz sorunu paylaşın. İhtiyacınızı değerlendirip proje kapsamını birlikte belirleyelim.
             </p>
 
             <div className="space-y-6">
