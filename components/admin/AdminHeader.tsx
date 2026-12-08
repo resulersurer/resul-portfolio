@@ -17,6 +17,9 @@ export default function AdminHeader({
   loading,
   onRefresh
 }: AdminHeaderProps) {
+  const searchLabel = activeTab === 'projects' ? 'Portföy kayıtlarında ara' :
+    activeTab === 'messages' ? 'Mesajlarda ara' : 'Ödemelerde ara'
+
   return (
     <header className="sticky top-0 z-30 bg-slate-950/80 backdrop-blur-xl border-b border-white/5 px-4 lg:px-10 py-4 lg:py-6">
       <div className="flex items-center justify-between gap-4 lg:gap-8 max-w-5xl mx-auto">
@@ -24,7 +27,8 @@ export default function AdminHeader({
           <Search className="absolute left-3 lg:left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors w-4 h-4" />
           <input 
             type="text" 
-            placeholder={activeTab === 'messages' ? "Mesajlarda ara..." : "Ödemelerde ara..."}
+            aria-label={searchLabel}
+            placeholder={searchLabel}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full bg-white/5 border border-white/5 rounded-xl lg:rounded-2xl pl-10 lg:pl-12 pr-4 py-2.5 lg:py-3 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all"

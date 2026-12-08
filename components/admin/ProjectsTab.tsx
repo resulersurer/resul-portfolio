@@ -34,7 +34,7 @@ export default function ProjectsTab({
               </div>
               <div>
                 <h4 className="font-bold text-white">{project.title}</h4>
-                <p className="text-sm text-slate-400 line-clamp-1">{project.category}</p>
+                <p className="text-sm text-slate-400">{project.category} · {project.isActive ? 'Yayında' : 'Taslak'}</p>
                 <div className="flex items-center gap-2 mt-1">
                   <span className="text-[10px] text-indigo-400 font-bold uppercase tracking-wider">{project.tech}</span>
                 </div>

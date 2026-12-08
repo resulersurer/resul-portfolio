@@ -25,6 +25,7 @@ import MessagesTab from '@/components/admin/MessagesTab'
 import PaymentsTab from '@/components/admin/PaymentsTab'
 import ServicesTab from '@/components/admin/ServicesTab'
 import ProjectsTab from '@/components/admin/ProjectsTab'
+import ProductCatalog from '@/components/admin/ProductCatalog'
 import ChatsTab from '@/components/admin/ChatsTab'
 import MessageDetailModal from '@/components/admin/MessageDetailModal'
 import ChatDetailModal from '@/components/admin/ChatDetailModal'
@@ -141,6 +142,15 @@ export default function AdminDashboard() {
         return sortOrder === 'newest' ? timeB - timeA : timeA - timeB
       })
   }, [chats, searchQuery, sortOrder])
+
+  const filteredProjects = useMemo(() => {
+    const query = searchQuery.trim().toLocaleLowerCase('tr-TR')
+    return projects
+      .filter(project => `${project.title} ${project.category}`.toLocaleLowerCase('tr-TR').includes(query))
+      .sort((a, b) => sortOrder === 'newest'
+        ? new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        : new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+  }, [projects, searchQuery, sortOrder])
 
   // Handlers
   const handleLogout = async () => {
@@ -298,7 +308,7 @@ export default function AdminDashboard() {
                       { tab: 'messages', label: 'Gelen mesajlar', detail: 'İletişim taleplerini inceleyin' },
                       { tab: 'payments', label: 'Ödemeler', detail: 'Ödeme bildirimlerini takip edin' },
                       { tab: 'services', label: 'Hizmetler', detail: 'Hizmet ve fiyat bilgilerini düzenleyin' },
-                      { tab: 'projects', label: 'Projeler', detail: 'Portföy projelerini yönetin' },
+                      { tab: 'projects', label: 'Ürünler ve projeler', detail: 'Kurumsal kataloğu ve portföy kayıtlarını yönetin' },
                       { tab: 'chats', label: 'AI sohbetleri', detail: 'Sohbet geçmişini inceleyin' }
                     ] as const).map(({ tab, label, detail }) => (
                       <button key={tab} onClick={() => setActiveTab(tab)} className="rounded-xl border border-white/10 bg-slate-900 p-4 text-left hover:border-indigo-400/50">
@@ -331,7 +341,7 @@ export default function AdminDashboard() {
                     {activeTab === 'messages' ? 'Mesajlar' : 
                      activeTab === 'payments' ? 'Ödemeler' :
                      activeTab === 'chats' ? 'AI Sohbetleri' :
-                     activeTab === 'services' ? 'Hizmetler' : 'Projeler'}
+                     activeTab === 'services' ? 'Hizmetler' : 'Ürünler ve Projeler'}
                   </h2>
                   {(activeTab === 'services' || activeTab === 'projects') && (
                     <button
@@ -418,6 +428,13 @@ export default function AdminDashboard() {
                 </div>
               )}
 
+              {activeTab === 'projects' && (
+                <>
+                  <ProductCatalog projects={projects} onChange={fetchProjects} />
+                  <h3 className="mb-4 text-lg font-semibold text-white">Portföy kayıtları</h3>
+                </>
+              )}
+
               {/* Content Tabs */}
               <AnimatePresence mode="wait">
                 {loading ? (
@@ -483,13 +500,14 @@ export default function AdminDashboard() {
                     )}
 
                     {activeTab === 'projects' && (
-                      projects.length > 0 ? (
+                      filteredProjects.length > 0 ? (
                         <ProjectsTab 
-                          projects={projects}
+                          projects={filteredProjects}
                           onEdit={(p) => { setSelectedProject(p); setEditType('project'); setIsEditModalOpen(true); }}
                           onDelete={(id) => openConfirmDelete(id, 'project')}
                         />
-                      ) : <EmptyState activeTab="projects" />
+                      ) : searchQuery.trim() ? <p className="text-sm text-slate-400">Aramanıza uygun portföy kaydı bulunamadı.</p>
+                        : <EmptyState activeTab="projects" />
                     )}
                   </motion.div>
                 )}

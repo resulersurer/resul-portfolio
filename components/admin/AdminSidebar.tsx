@@ -116,7 +116,7 @@ export default function AdminSidebar({
             }`}
           >
             <ExternalLink className="w-4 h-4" />
-            Proje Yönetimi
+            Ürünler ve Projeler
           </button>
           <a 
             href="/admin/firmalar"
