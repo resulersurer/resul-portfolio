@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
+import { assistantName } from '@/lib/assistant-conversation'
 import AdminShell from '@/components/admin/AdminShell'
 import VoiceAssistant from '@/components/admin/VoiceAssistant'
 
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Sesli Asistan | Ersürer Yazılım ve Teknoloji',
+  title: `${assistantName} · Sesli Asistan | Ersürer Yazılım ve Teknoloji`,
   robots: { index: false, follow: false },
 }
 

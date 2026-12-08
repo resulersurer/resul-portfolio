@@ -1,3 +1,5 @@
+export const assistantName = 'Atlas'
+
 export interface AssistantMessage {
   role: 'user' | 'assistant'
   content: string

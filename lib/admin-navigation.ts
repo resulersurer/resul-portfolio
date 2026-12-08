@@ -1,8 +1,9 @@
+import { assistantName } from '@/lib/assistant-conversation'
 import { Bot, ClipboardList, LayoutDashboard, Mail, Megaphone, Mic, Package, Settings2, Wallet } from 'lucide-react'
 
 export const adminViews = {
   overview: { label: 'Genel Bakış', href: '/admin', Icon: LayoutDashboard },
-  assistant: { label: 'Sesli Asistan', href: '/admin/asistan', Icon: Mic },
+  assistant: { label: `${assistantName} · Sesli Asistan`, href: '/admin/asistan', Icon: Mic },
   campaigns: { label: 'Reklam ve Pazarlama', href: '/admin?view=campaigns', Icon: Megaphone },
   messages: { label: 'Gelen Talepler', href: '/admin?view=messages', Icon: Mail },
   leads: { label: 'Firma Takibi', href: '/admin/firmalar', Icon: ClipboardList },
