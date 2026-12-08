@@ -254,7 +254,7 @@ export default function ServicePage({ params }: Props) {
   }
 
   const Icon = service.icon
-  const contactHref = `/#contact?service=${encodeURIComponent(service.h1)}`
+  const contactHref = `/#contact?request=service&service=${encodeURIComponent(service.h1)}`
 
   const jsonLd = {
     '@context': 'https://schema.org',

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ArrowUpRight, Mail, MessageCircle } from 'lucide-react'
+import { findServiceOffer } from '@/lib/service-offerings'
 
 const PROJECT_TYPES = [
   { value: 'Next.js İşletme Web Sitesi', label: 'Kurumsal web sitesi' },
@@ -34,6 +35,7 @@ const emptyForm = {
   timeline: '',
   message: '',
   product: '',
+  service: '',
 }
 
 const channels = [
@@ -49,13 +51,16 @@ export default function Contact() {
   useEffect(() => {
     let scrollTimer: number | undefined
 
-    function selectService(service: string) {
-      const normalized = SERVICE_TYPE_ALIASES.get(service) ?? service
+    function selectService(service: string, isService = false) {
+      const offer = isService ? findServiceOffer(service) : undefined
+      const reference = offer?.aliases[0] ?? service
+      const normalized = SERVICE_TYPE_ALIASES.get(reference) ?? reference
       const known = PROJECT_TYPES.some(option => option.value === normalized)
       setForm(current => ({
         ...current,
-        projectType: known ? normalized : 'Hazır SaaS Ürünleri',
-        product: known ? '' : service,
+        projectType: known ? normalized : isService ? 'Diğer' : 'Hazır SaaS Ürünleri',
+        product: known || isService ? '' : service,
+        service: isService ? offer?.title ?? service : '',
       }))
       setStatus(current => current === 'submitting' ? current : 'idle')
     }
@@ -71,7 +76,7 @@ export default function Contact() {
       const hashQuery = window.location.hash.split('?')[1]
       const search = new URLSearchParams(hashQuery ?? window.location.search)
       const service = search.get('service')?.trim()
-      if (service) selectService(service)
+      if (service) selectService(service, search.get('request') === 'service')
       if (window.location.hash.startsWith('#contact')) scrollToContact()
     }
 
@@ -98,7 +103,8 @@ export default function Contact() {
     setForm(current => ({
       ...current,
       [field]: value,
-      product: field === 'projectType' && value !== 'Hazır SaaS Ürünleri' ? '' : current.product,
+      product: field === 'projectType' && value !== 'Hazır SaaS Ürünleri' ? '' : field === 'product' ? value : current.product,
+      service: field === 'projectType' ? '' : field === 'service' ? value : current.service,
     }))
     if (status === 'success' || status === 'error') setStatus('idle')
   }
@@ -107,7 +113,7 @@ export default function Contact() {
     event.preventDefault()
     if (status === 'submitting') return
 
-    const { name, company, email, phone, projectType, budget, timeline, message, product } = form
+    const { name, company, email, phone, projectType, budget, timeline, message, product, service } = form
     if (![name, email, phone, projectType, message].every(value => value.trim())) {
       setError('Lütfen zorunlu alanları doldurun.')
       setStatus('error')
@@ -117,6 +123,7 @@ export default function Contact() {
     const details = [
       company.trim() && `Şirket: ${company.trim()}`,
       product && `İlgilenilen ürün: ${product}`,
+      service && `İlgilenilen hizmet: ${service}`,
       message.trim(),
     ].filter(Boolean).join('\n\n')
 
@@ -130,7 +137,7 @@ export default function Contact() {
           name: name.trim(),
           email: email.trim(),
           phone: phone.trim(),
-          subject: projectType,
+          subject: service || projectType,
           projectType,
           budget: budget || null,
           timeline: timeline || null,
@@ -203,10 +210,10 @@ export default function Contact() {
                     {PROJECT_TYPES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
                   </select>
                 </label>
-                {form.product && (
+                {(form.product || form.service) && (
                   <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-sm text-[#10203a] sm:col-span-2">
-                    <p className="min-w-0 break-words"><strong>Seçilen ürün</strong> {form.product}</p>
-                    <button type="button" className="text-xs font-semibold text-blue-800 hover:underline" onClick={() => updateField('product', '')}>Seçimi kaldır</button>
+                    <p className="min-w-0 break-words"><strong>{form.product ? 'Seçilen ürün' : 'Seçilen hizmet'}</strong> {form.product || form.service}</p>
+                    <button type="button" className="text-xs font-semibold text-blue-800 hover:underline" onClick={() => updateField(form.product ? 'product' : 'service', '')}>Seçimi kaldır</button>
                   </div>
                 )}
                 <label className="contact-label">

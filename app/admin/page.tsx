@@ -29,13 +29,12 @@ import ProductCatalog from '@/components/admin/ProductCatalog'
 import ChatsTab from '@/components/admin/ChatsTab'
 import MessageDetailModal from '@/components/admin/MessageDetailModal'
 import ChatDetailModal from '@/components/admin/ChatDetailModal'
-import ServiceModal from '@/components/admin/ServiceModal'
 import ProjectModal from '@/components/admin/ProjectModal'
 import ConfirmModal from '@/components/admin/ConfirmModal'
 import EmptyState from '@/components/admin/EmptyState'
 
 // Types
-import { Message, Payment, Service, Project, ChatSession } from '@/types/admin'
+import { Message, Payment, Project, ChatSession } from '@/types/admin'
 
 export default function AdminDashboard() {
   const router = useRouter()
@@ -52,8 +51,6 @@ export default function AdminDashboard() {
   const [selectedPayment, setSelectedPayment] = useState<Payment | null>(null)
   const [selectedChat, setSelectedChat] = useState<ChatSession | null>(null)
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
-  const [editType, setEditType] = useState<'service' | 'project'>('service')
-  const [selectedService, setSelectedService] = useState<Service | null>(null)
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
   
   // Confirm Modal State
@@ -77,7 +74,7 @@ export default function AdminDashboard() {
     payments, fetchPayments, updatePaymentStatus, deletePayment, loading: paymentsLoading 
   } = useAdminPayments()
   const { 
-    services, fetchServices, deleteService, loading: servicesLoading 
+    services, fetchServices, saveService, deleteService, loadError: servicesError, loading: servicesLoading
   } = useAdminServices()
   const { 
     projects, fetchProjects, publishProject, deleteProject, loading: projectsLoading
@@ -187,7 +184,7 @@ export default function AdminDashboard() {
     else fetchProjects()
   }
 
-  const openConfirmDelete = useCallback((id: string, type: 'message' | 'payment' | 'service' | 'project' | 'chat') => {
+  const openConfirmDelete = useCallback((id: string, type: 'message' | 'payment' | 'project' | 'chat') => {
     setConfirmModal({
       isOpen: true,
       title: 'Emin misiniz?',
@@ -195,12 +192,11 @@ export default function AdminDashboard() {
       onConfirm: async () => {
         if (type === 'message') await deleteMessage(id)
         else if (type === 'payment') await deletePayment(id)
-        else if (type === 'service') await deleteService(id)
         else if (type === 'chat') await deleteChat(id)
         else await deleteProject(id)
       }
     })
-  }, [deleteMessage, deletePayment, deleteService, deleteProject, deleteChat])
+  }, [deleteMessage, deletePayment, deleteProject, deleteChat])
 
   const handleBulkDelete = () => {
     if (selectedItems.size === 0) return
@@ -227,18 +223,6 @@ export default function AdminDashboard() {
       if (msg && !msg.read) await toggleRead(id, false)
     }
     setSelectedItems(new Set())
-  }
-
-  const handleServiceSubmit = async (data: any) => {
-    const url = selectedService ? `/api/admin/services/${selectedService.id}` : '/api/admin/services'
-    const method = selectedService ? 'PATCH' : 'POST'
-    await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
-    })
-    fetchServices()
-    setIsEditModalOpen(false)
   }
 
   const handleProjectSubmit = async (data: FormData) => {
@@ -282,7 +266,7 @@ export default function AdminDashboard() {
         />
 
         <main className="flex-1 flex flex-col min-w-0 bg-slate-950 relative">
-          {activeTab !== 'overview' && activeTab !== 'campaigns' && <AdminHeader
+          {activeTab !== 'overview' && activeTab !== 'campaigns' && activeTab !== 'services' && <AdminHeader
             activeTab={activeTab}
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
@@ -322,7 +306,9 @@ export default function AdminDashboard() {
                     </Link>
                   </div>
                 </section>
-              ) : activeTab === 'campaigns' ? <CampaignsTab /> : <>
+              ) : activeTab === 'campaigns' ? <CampaignsTab /> : activeTab === 'services' ? (
+                <ServicesTab services={services} loading={servicesLoading} loadError={servicesError} onRefresh={fetchServices} onSave={saveService} onDelete={deleteService} />
+              ) : <>
               <StatCards 
                 activeTab={activeTab}
                 messages={messages}
@@ -341,13 +327,11 @@ export default function AdminDashboard() {
                     {activeTab === 'messages' ? 'Mesajlar' : 
                      activeTab === 'payments' ? 'Ödemeler' :
                      activeTab === 'chats' ? 'AI Sohbetleri' :
-                     activeTab === 'services' ? 'Hizmetler' : 'Ürünler ve Projeler'}
+                     'Ürünler ve Projeler'}
                   </h2>
-                  {(activeTab === 'services' || activeTab === 'projects') && (
+                  {activeTab === 'projects' && (
                     <button
                       onClick={() => {
-                        setEditType(activeTab === 'services' ? 'service' : 'project')
-                        setSelectedService(null)
                         setSelectedProject(null)
                         setIsEditModalOpen(true)
                       }}
@@ -489,21 +473,11 @@ export default function AdminDashboard() {
                       ) : <EmptyState activeTab="chats" />
                     )}
 
-                    {activeTab === 'services' && (
-                      services.length > 0 ? (
-                        <ServicesTab 
-                          services={services}
-                          onEdit={(s) => { setSelectedService(s); setEditType('service'); setIsEditModalOpen(true); }}
-                          onDelete={(id) => openConfirmDelete(id, 'service')}
-                        />
-                      ) : <EmptyState activeTab="services" />
-                    )}
-
                     {activeTab === 'projects' && (
                       filteredProjects.length > 0 ? (
                         <ProjectsTab 
                           projects={filteredProjects}
-                          onEdit={(p) => { setSelectedProject(p); setEditType('project'); setIsEditModalOpen(true); }}
+                          onEdit={(p) => { setSelectedProject(p); setIsEditModalOpen(true); }}
                           onDelete={(id) => openConfirmDelete(id, 'project')}
                         />
                       ) : searchQuery.trim() ? <p className="text-sm text-slate-400">Aramanıza uygun portföy kaydı bulunamadı.</p>
@@ -537,15 +511,8 @@ export default function AdminDashboard() {
         )}
       </AnimatePresence>
 
-      <ServiceModal 
-        isOpen={isEditModalOpen && editType === 'service'}
-        onClose={() => setIsEditModalOpen(false)}
-        service={selectedService}
-        onSubmit={handleServiceSubmit}
-      />
-
       <ProjectModal 
-        isOpen={isEditModalOpen && editType === 'project'}
+        isOpen={isEditModalOpen}
         onClose={() => setIsEditModalOpen(false)}
         project={selectedProject}
         onSubmit={handleProjectSubmit}

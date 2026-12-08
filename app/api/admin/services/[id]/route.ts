@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { isAuthenticated } from '@/lib/auth'
+import { parseServiceInput } from '@/lib/service-input'
 
 // PATCH /api/admin/services/[id] - Update service
 export async function PATCH(
@@ -11,18 +12,10 @@ export async function PATCH(
   if (authError) return authError
 
   try {
-    const body = await request.json()
-    const { title, description, price, priceUnit, icon, color, isActive, order } = body
-
-    const updateData: any = {}
-    if (title !== undefined) updateData.title = title
-    if (description !== undefined) updateData.description = description
-    if (price !== undefined) updateData.price = price
-    if (priceUnit !== undefined) updateData.priceUnit = priceUnit && priceUnit !== 'USDT' ? priceUnit : 'TL'
-    if (icon !== undefined) updateData.icon = icon
-    if (color !== undefined) updateData.color = color
-    if (isActive !== undefined) updateData.isActive = isActive
-    if (order !== undefined) updateData.order = order
+    const updateData = parseServiceInput(await request.json().catch(() => null))
+    if (!updateData || Object.keys(updateData).length === 0) {
+      return NextResponse.json({ error: 'Hizmet bilgilerini kontrol edin.' }, { status: 400 })
+    }
 
     const service = await prisma.service.update({
       where: { id: params.id },
@@ -33,7 +26,7 @@ export async function PATCH(
   } catch (error) {
     console.error('Error updating service:', error)
     return NextResponse.json(
-      { error: 'Failed to update service' },
+      { error: 'Hizmet güncellenemedi.' },
       { status: 500 }
     )
   }
@@ -56,7 +49,7 @@ export async function DELETE(
   } catch (error) {
     console.error('Error deleting service:', error)
     return NextResponse.json(
-      { error: 'Failed to delete service' },
+      { error: 'Hizmet silinemedi.' },
       { status: 500 }
     )
   }

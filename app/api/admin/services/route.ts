@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { isAuthenticated } from '@/lib/auth'
+import { parseServiceInput } from '@/lib/service-input'
 
 // GET /api/admin/services - Get all services (admin only)
 export async function GET(request: NextRequest) {
@@ -33,33 +34,20 @@ export async function POST(request: NextRequest) {
   if (authError) return authError
 
   try {
-    const body = await request.json()
-    const { title, description, price, priceUnit, icon, color, order } = body
-
-    if (!title || !description) {
-      return NextResponse.json(
-        { error: 'Title and description are required' },
-        { status: 400 }
-      )
+    const data = parseServiceInput(await request.json().catch(() => null))
+    if (!data?.title || !data.description) {
+      return NextResponse.json({ error: 'Hizmet adı, kapsamı ve fiyat bilgilerini kontrol edin.' }, { status: 400 })
     }
 
     const service = await prisma.service.create({
-      data: {
-        title,
-        description,
-        price: price || 0,
-        priceUnit: priceUnit && priceUnit !== 'USDT' ? priceUnit : 'TL',
-        icon: icon || 'Code2',
-        color: color || 'from-blue-500 to-indigo-600',
-        order: order || 0,
-      },
+      data: { ...data, title: data.title, description: data.description },
     })
 
     return NextResponse.json({ success: true, service }, { status: 201 })
   } catch (error) {
     console.error('Error creating service:', error)
     return NextResponse.json(
-      { error: 'Failed to create service' },
+      { error: 'Hizmet oluşturulamadı.' },
       { status: 500 }
     )
   }
