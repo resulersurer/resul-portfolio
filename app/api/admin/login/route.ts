@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { adminSessionLifetime, createAdminSession } from '@/lib/admin-session'
 import { prisma } from '@/lib/prisma'
 
 const MAX_ATTEMPTS = 5
@@ -23,27 +24,27 @@ export async function POST(request: NextRequest) {
         )
       } else {
         // Süre dolmuşsa denemeyi sıfırla
-        await prisma.loginAttempt.delete({ where: { ip } })
+        await prisma.loginAttempt.deleteMany({ where: { ip } })
       }
     }
 
     const body = await request.json()
     const { password } = body
 
-    if (password === process.env.ADMIN_PASSWORD) {
+    if (typeof password === 'string' && password && password === process.env.ADMIN_PASSWORD) {
       // Başarılı girişte denemeleri temizle
       if (attempt) {
-        await prisma.loginAttempt.delete({ where: { ip } })
+        await prisma.loginAttempt.deleteMany({ where: { ip } })
       }
 
       const response = NextResponse.json({ success: true })
       
       // Güvenli session cookie'si oluştur
-      response.cookies.set('admin_session', 'authenticated', {
+      response.cookies.set('admin_session', await createAdminSession(password), {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'strict',
-        maxAge: 60 * 60 * 24, // 1 gün
+        maxAge: adminSessionLifetime,
       })
 
       return response

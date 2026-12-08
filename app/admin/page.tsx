@@ -16,6 +16,9 @@ import { useAdminChats } from '@/hooks/admin/useAdminChats'
 
 // Components
 import AdminSidebar from '@/components/admin/AdminSidebar'
+import type { AdminTab } from '@/components/admin/AdminSidebar'
+import CampaignsTab from '@/components/admin/CampaignsTab'
+import Link from 'next/link'
 import AdminHeader from '@/components/admin/AdminHeader'
 import StatCards from '@/components/admin/StatCards'
 import MessagesTab from '@/components/admin/MessagesTab'
@@ -37,7 +40,7 @@ export default function AdminDashboard() {
   const router = useRouter()
   
   // State
-  const [activeTab, setActiveTab] = useState<'messages' | 'payments' | 'services' | 'projects' | 'chats'>('messages')
+  const [activeTab, setActiveTab] = useState<AdminTab>('overview')
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set())
@@ -251,16 +254,16 @@ export default function AdminDashboard() {
         
         {/* Mobile Header */}
         <div className="lg:hidden fixed top-0 left-0 right-0 h-14 bg-slate-900/90 backdrop-blur-xl border-b border-white/5 z-[60] flex items-center justify-between px-4">
-          <button onClick={() => setSidebarOpen(!sidebarOpen)} className="p-2 text-slate-400">
+          <button onClick={() => setSidebarOpen(!sidebarOpen)} aria-label="Yönetim menüsü" aria-expanded={sidebarOpen} className="p-2 text-slate-400">
             {sidebarOpen ? <X /> : <Menu />}
           </button>
-          <span className="font-black text-white">Admin<span className="text-indigo-400">Hub</span></span>
+          <span className="font-black text-white">Ersürer <span className="text-indigo-300">Yazılım ve Teknoloji</span></span>
           <div className="w-8" />
         </div>
 
         <AdminSidebar 
           activeTab={activeTab}
-          setActiveTab={(tab) => { setActiveTab(tab); setSelectedItems(new Set()); }}
+          setActiveTab={(tab) => { setActiveTab(tab); setSelectedItems(new Set()); setSearchQuery(''); }}
           sidebarOpen={sidebarOpen}
           setSidebarOpen={setSidebarOpen}
           unreadCount={unreadCount}
@@ -269,17 +272,47 @@ export default function AdminDashboard() {
         />
 
         <main className="flex-1 flex flex-col min-w-0 bg-slate-950 relative">
-          <AdminHeader 
+          {activeTab !== 'overview' && activeTab !== 'campaigns' && <AdminHeader
             activeTab={activeTab}
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
             loading={loading}
             onRefresh={handleRefresh}
-          />
+          />}
 
           <div className="flex-1 overflow-y-auto p-4 lg:p-10">
             <div className="max-w-5xl mx-auto">
               
+              {activeTab === 'overview' ? (
+                <section>
+                  <div className="rounded-3xl border border-indigo-400/20 bg-gradient-to-br from-indigo-950 to-slate-900 p-6 sm:p-10">
+                    <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Ersürer Yazılım ve Teknoloji</h1>
+                    <p className="mt-3 max-w-xl text-slate-300">Kampanyalarınızı, müşteri takibinizi ve günlük işlerinizi tek bir panelden yönetin.</p>
+                    <button onClick={() => setActiveTab('campaigns')} className="mt-6 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-500">
+                      Kampanyaları yönet
+                    </button>
+                  </div>
+                  <h2 className="mb-4 mt-8 text-xl font-semibold text-white">İşletme yönetimi</h2>
+                  <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+                    {([
+                      { tab: 'messages', label: 'Gelen mesajlar', detail: 'İletişim taleplerini inceleyin' },
+                      { tab: 'payments', label: 'Ödemeler', detail: 'Ödeme bildirimlerini takip edin' },
+                      { tab: 'services', label: 'Hizmetler', detail: 'Hizmet ve fiyat bilgilerini düzenleyin' },
+                      { tab: 'projects', label: 'Projeler', detail: 'Portföy projelerini yönetin' },
+                      { tab: 'chats', label: 'AI sohbetleri', detail: 'Sohbet geçmişini inceleyin' }
+                    ] as const).map(({ tab, label, detail }) => (
+                      <button key={tab} onClick={() => setActiveTab(tab)} className="rounded-xl border border-white/10 bg-slate-900 p-4 text-left hover:border-indigo-400/50">
+                        <span className="block font-semibold text-white">{label}</span>
+                        <span className="mt-1 block text-sm text-slate-400">{detail}</span>
+                      </button>
+                    ))}
+                    <Link href="/admin/firmalar" className="rounded-xl border border-white/10 bg-slate-900 p-4 hover:border-indigo-400/50">
+                      <span className="block font-semibold text-white">Firma takibi</span>
+                      <span className="mt-1 block text-sm text-slate-400">Firmaları ve görüşmeleri takip edin</span>
+                    </Link>
+                  </div>
+                </section>
+              ) : activeTab === 'campaigns' ? <CampaignsTab /> : <>
               <StatCards 
                 activeTab={activeTab}
                 messages={messages}
@@ -461,6 +494,7 @@ export default function AdminDashboard() {
                   </motion.div>
                 )}
               </AnimatePresence>
+              </>}
             </div>
           </div>
         </main>

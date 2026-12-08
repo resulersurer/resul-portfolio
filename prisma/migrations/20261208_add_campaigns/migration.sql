@@ -1,0 +1,8 @@
+CREATE TABLE "Campaign" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "name" TEXT NOT NULL,
+  "channel" TEXT NOT NULL,
+  "status" TEXT NOT NULL DEFAULT 'draft',
+  "budget" INTEGER NOT NULL DEFAULT 0,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

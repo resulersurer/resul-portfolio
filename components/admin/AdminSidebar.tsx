@@ -1,13 +1,14 @@
 'use client'
 
-import { motion } from 'framer-motion'
 import { 
-  LayoutDashboard, Mail, Wallet, Settings, ExternalLink, ClipboardList, LogOut, Bot 
+  LayoutDashboard, Mail, Wallet, Settings, ExternalLink, ClipboardList, LogOut, Bot, Megaphone
 } from 'lucide-react'
 
+export type AdminTab = 'overview' | 'campaigns' | 'messages' | 'payments' | 'services' | 'projects' | 'chats'
+
 interface AdminSidebarProps {
-  activeTab: 'messages' | 'payments' | 'services' | 'projects' | 'chats'
-  setActiveTab: (tab: 'messages' | 'payments' | 'services' | 'projects' | 'chats') => void
+  activeTab: AdminTab
+  setActiveTab: (tab: AdminTab) => void
   sidebarOpen: boolean
   setSidebarOpen: (open: boolean) => void
   unreadCount: number
@@ -26,8 +27,8 @@ export default function AdminSidebar({
 }: AdminSidebarProps) {
   return (
     <aside className={`
-      fixed lg:static inset-y-0 left-0 z-50 w-72 bg-slate-900/95 lg:bg-slate-900/50 
-      backdrop-blur-xl border-r border-white/5 flex flex-col
+      fixed lg:static inset-y-0 top-14 lg:top-auto left-0 z-50 w-72 bg-slate-900/95 lg:bg-slate-900/50
+      backdrop-blur-xl border-r border-white/5 flex flex-col overflow-y-auto
       transition-transform duration-300 lg:translate-x-0
       ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
     `}>
@@ -36,10 +37,26 @@ export default function AdminSidebar({
           <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
             <LayoutDashboard className="text-white w-5 h-5" />
           </div>
-          <span className="text-xl font-black text-white tracking-tight">Admin<span className="text-indigo-400">Hub</span></span>
+          <span className="font-bold leading-tight text-white">Ersürer<br /><span className="text-sm text-indigo-300">Yazılım ve Teknoloji</span></span>
         </div>
 
-        <nav className="space-y-2">
+        <nav aria-label="Yönetim" className="space-y-2">
+          {([
+            { tab: 'overview', label: 'Genel Bakış', Icon: LayoutDashboard },
+            { tab: 'campaigns', label: 'Reklam ve Pazarlama', Icon: Megaphone }
+          ] as const).map(({ tab, label, Icon }) => (
+            <button
+              key={tab}
+              aria-current={activeTab === tab ? 'page' : undefined}
+              onClick={() => { setActiveTab(tab); setSidebarOpen(false) }}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition-all ${activeTab === tab
+                ? 'bg-indigo-500/10 text-indigo-300 border border-indigo-500/20'
+                : 'text-slate-400 hover:text-white hover:bg-white/5'}`}
+            >
+              <Icon className="w-4 h-4" />
+              {label}
+            </button>
+          ))}
           <button 
             onClick={() => { setActiveTab('messages'); setSidebarOpen(false); }}
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition-all ${

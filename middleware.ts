@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
-export function middleware(request: NextRequest) {
-  const session = request.cookies.get('admin_session')
+import { hasAdminSession } from '@/lib/admin-session'
+
+export async function middleware(request: NextRequest) {
+  const session = await hasAdminSession(request.cookies.get('admin_session')?.value)
   const isLoginPage = request.nextUrl.pathname === '/admin/login'
   const isAdminPath = request.nextUrl.pathname.startsWith('/admin')
 
