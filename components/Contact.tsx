@@ -1,388 +1,243 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Mail, MessageSquare, Send, Calendar, CheckCircle, Loader2, AlertCircle } from 'lucide-react'
+import type { FormEvent } from 'react'
+import { ArrowUpRight, Mail, MessageCircle } from 'lucide-react'
 
 const PROJECT_TYPES = [
-  'SaaS MVP Geliştirme',
-  'AI Otomasyon Sistemi',
-  'Next.js İşletme Web Sitesi',
-  'Admin Panel / Dashboard',
-  'Vercel Danışmanlık',
-  'Hazır SaaS Ürünleri',
-  'Diğer',
+  { value: 'Next.js İşletme Web Sitesi', label: 'Kurumsal web sitesi' },
+  { value: 'SaaS MVP Geliştirme', label: 'Özel yazılım ve SaaS' },
+  { value: 'Admin Panel / Dashboard', label: 'Yönetim paneli' },
+  { value: 'AI Otomasyon Sistemi', label: 'Yapay zekâ ve otomasyon' },
+  { value: 'Vercel Danışmanlık', label: 'Bulut ve yayın altyapısı' },
+  { value: 'Hazır SaaS Ürünleri', label: 'Hazır yazılım ürünü' },
+  { value: 'Diğer', label: 'Diğer' },
 ]
 
-const BUDGET_OPTIONS = [
-  'Belirsiz / Görüşülecek',
-  '500 - 1.000 TL',
-  '1.000 - 2.500 TL',
-  '2.500 TL ve üzeri',
-]
+const BUDGET_OPTIONS = ['25.000 TL altında', '25.000–49.999 TL', '50.000–99.999 TL', '100.000–249.999 TL', '250.000 TL ve üzeri']
+const TIMELINE_OPTIONS = ['1 aydan kısa', '1–3 ay', '3–6 ay', 'Esnek']
 
-const TIMELINE_OPTIONS = [
-  'Acil (1 Aydan Kısa)',
-  '1-3 Ay',
-  '3-6 Ay',
-  'Esnek',
-]
+const SERVICE_TYPE_ALIASES = new Map([
+  ['AI Otomasyon Sistemleri', 'AI Otomasyon Sistemi'],
+  ['Admin Panel & Dashboard', 'Admin Panel / Dashboard'],
+  ['Ürün Özelleştirme & Kurulum', 'Hazır SaaS Ürünleri'],
+  ['İşletme Web Sitesi', 'Next.js İşletme Web Sitesi'],
+])
 
-const SERVICE_TYPE_ALIASES: Record<string, string> = {
-  'AI Otomasyon Sistemleri': 'AI Otomasyon Sistemi',
-  'Admin Panel & Dashboard': 'Admin Panel / Dashboard',
-  'Ürün Özelleştirme & Kurulum': 'Hazır SaaS Ürünleri',
-  'İşletme Web Sitesi': 'Next.js İşletme Web Sitesi',
+const emptyForm = {
+  name: '',
+  company: '',
+  email: '',
+  phone: '',
+  projectType: '',
+  budget: '',
+  timeline: '',
+  message: '',
+  product: '',
 }
 
-function normalizeProjectType(value: string) {
-  return SERVICE_TYPE_ALIASES[value] || value
-}
+const channels = [
+  { Icon: Mail, label: 'E-posta', value: 'resul.ersurer@icloud.com', href: 'mailto:resul.ersurer@icloud.com' },
+  { Icon: MessageCircle, label: 'WhatsApp', value: '+90 538 778 17 98', href: 'https://wa.me/905387781798' },
+]
 
 export default function Contact() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    projectType: PROJECT_TYPES[0],
-    budget: BUDGET_OPTIONS[0],
-    timeline: '1-3 Ay',
-    message: '',
-  })
-  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
+  const [form, setForm] = useState(emptyForm)
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
+  const [error, setError] = useState('')
 
   useEffect(() => {
-    const selectServiceFromUrl = () => {
+    let scrollTimer: number | undefined
+
+    function selectService(service: string) {
+      const normalized = SERVICE_TYPE_ALIASES.get(service) ?? service
+      const known = PROJECT_TYPES.some(option => option.value === normalized)
+      setForm(current => ({
+        ...current,
+        projectType: known ? normalized : 'Hazır SaaS Ürünleri',
+        product: known ? '' : service,
+      }))
+      setStatus(current => current === 'submitting' ? current : 'idle')
+    }
+
+    function scrollToContact() {
+      window.clearTimeout(scrollTimer)
+      scrollTimer = window.setTimeout(() => {
+        document.getElementById('contact')?.scrollIntoView()
+      }, 100)
+    }
+
+    function readSelection() {
       const hashQuery = window.location.hash.split('?')[1]
-      const params = new URLSearchParams(hashQuery || window.location.search)
-      const selectedService = params.get('service')
-
-      if (selectedService) {
-        const decoded = decodeURIComponent(selectedService)
-        const normalized = normalizeProjectType(decoded)
-        if (PROJECT_TYPES.includes(normalized)) {
-          setFormData((prev) => ({ ...prev, projectType: normalized }))
-        } else {
-          setFormData((prev) => ({
-            ...prev,
-            projectType: 'Hazır SaaS Ürünleri',
-            message: prev.message || `Merhaba, ${decoded} ürününüz hakkında görüşmek istiyorum.`
-          }))
-        }
-      }
-
-      // Manually scroll to contact if hash starts with #contact
-      if (window.location.hash.startsWith('#contact')) {
-        setTimeout(() => {
-          const element = document.getElementById('contact')
-          if (element) {
-            element.scrollIntoView({ behavior: 'smooth' })
-          }
-        }, 100)
-      }
+      const search = new URLSearchParams(hashQuery ?? window.location.search)
+      const service = search.get('service')?.trim()
+      if (service) selectService(service)
+      if (window.location.hash.startsWith('#contact')) scrollToContact()
     }
 
-    const handleServiceSelected = (event: Event) => {
-      const selectedService = (event as CustomEvent<string>).detail
-
-      if (selectedService) {
-        const decoded = decodeURIComponent(selectedService)
-        const normalized = normalizeProjectType(decoded)
-        if (PROJECT_TYPES.includes(normalized)) {
-          setFormData((prev) => ({ ...prev, projectType: normalized }))
-        } else {
-          setFormData((prev) => ({
-            ...prev,
-            projectType: 'Hazır SaaS Ürünleri',
-            message: prev.message || `Merhaba, ${decoded} ürününüz hakkında görüşmek istiyorum.`
-          }))
-        }
-
-        setTimeout(() => {
-          const element = document.getElementById('contact')
-          if (element) {
-            element.scrollIntoView({ behavior: 'smooth' })
-          }
-        }, 100)
-      }
+    function handleServiceSelected(event: Event) {
+      const service = (event as CustomEvent<string>).detail
+      if (typeof service !== 'string' || !service.trim()) return
+      selectService(service.trim())
+      scrollToContact()
     }
 
-    selectServiceFromUrl()
-    window.addEventListener('hashchange', selectServiceFromUrl)
-    window.addEventListener('popstate', selectServiceFromUrl)
+    readSelection()
+    window.addEventListener('hashchange', readSelection)
+    window.addEventListener('popstate', readSelection)
     window.addEventListener('service-selected', handleServiceSelected)
-
     return () => {
-      window.removeEventListener('hashchange', selectServiceFromUrl)
-      window.removeEventListener('popstate', selectServiceFromUrl)
+      window.clearTimeout(scrollTimer)
+      window.removeEventListener('hashchange', readSelection)
+      window.removeEventListener('popstate', readSelection)
       window.removeEventListener('service-selected', handleServiceSelected)
     }
   }, [])
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+  function updateField(field: keyof typeof emptyForm, value: string) {
+    setForm(current => ({
+      ...current,
+      [field]: value,
+      product: field === 'projectType' && value !== 'Hazır SaaS Ürünleri' ? '' : current.product,
+    }))
+    if (status === 'success' || status === 'error') setStatus('idle')
+  }
 
-    if (!formData.name || !formData.email || !formData.phone || !formData.message) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (status === 'submitting') return
+
+    const { name, company, email, phone, projectType, budget, timeline, message, product } = form
+    if (![name, email, phone, projectType, message].every(value => value.trim())) {
+      setError('Lütfen zorunlu alanları doldurun.')
       setStatus('error')
-      setTimeout(() => setStatus('idle'), 3000)
       return
     }
 
-    setStatus('loading')
+    const details = [
+      company.trim() && `Şirket: ${company.trim()}`,
+      product && `İlgilenilen ürün: ${product}`,
+      message.trim(),
+    ].filter(Boolean).join('\n\n')
 
+    setStatus('submitting')
+    setError('')
     try {
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone,
-          subject: formData.projectType,
-          projectType: formData.projectType,
-          budget: formData.budget,
-          timeline: formData.timeline,
-          message: formData.message,
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          subject: projectType,
+          projectType,
+          budget: budget || null,
+          timeline: timeline || null,
+          message: details,
         }),
       })
-
-      if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.error || 'Mesaj gönderilemedi')
-      }
-
+      if (!response.ok) throw new Error('Gönderim başarısız')
+      setForm(emptyForm)
       setStatus('success')
-      setFormData({ name: '', email: '', phone: '', projectType: PROJECT_TYPES[0], budget: BUDGET_OPTIONS[0], timeline: '1-3 Ay', message: '' })
-      setTimeout(() => setStatus('idle'), 5000)
-    } catch (error) {
-      console.error('Gönderim hatası:', error)
+    } catch {
+      setError('Talebiniz gönderilemedi. Bilgileriniz formda duruyor, tekrar deneyebilirsiniz.')
       setStatus('error')
-      setTimeout(() => setStatus('idle'), 5000)
     }
   }
 
   return (
-    <section id="contact" className="scroll-mt-20 py-16 sm:py-20 px-5 sm:px-8 lg:px-10 relative overflow-hidden">
-      <div className="absolute -bottom-40 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-indigo-500/10 rounded-full blur-[120px] -z-10" />
-
-      <div className="max-w-6xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-          >
-            <h2 className="text-sm font-bold tracking-widest text-indigo-400 uppercase mb-4">İletişim</h2>
-            <h3 className="text-4xl sm:text-6xl lg:text-7xl font-black text-white mb-10 leading-tight">
+    <section id="contact" aria-labelledby="contact-title" className="scroll-mt-20 bg-[#f1f5f9] py-16 sm:py-20">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="grid overflow-hidden rounded-[24px] border border-slate-200 bg-white lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <div className="min-w-0 bg-[#0b1628] p-6 text-[#f8fafc] sm:p-9 lg:p-10">
+            <p className="mb-4 text-sm font-semibold text-[#a8caff]">Ersürer Yazılım ve Teknoloji</p>
+            <h2 id="contact-title" className="max-w-md text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
               Projenizi birlikte planlayalım
-            </h3>
-            <p className="text-gray-400 text-lg sm:text-xl leading-[1.75] mb-12 max-w-lg">
-              Sektörünüzü, hedefinizi ve çözmek istediğiniz sorunu paylaşın. İhtiyacınızı değerlendirip proje kapsamını birlikte belirleyelim.
+            </h2>
+            <p className="mt-4 max-w-md text-sm leading-7 text-[#becce0] sm:text-base">
+              Hedefinizi ve ihtiyaçlarınızı paylaşın. Projenizin kapsamını, bütçesini ve teslim planını birlikte değerlendirelim.
             </p>
-
-            <div className="space-y-6">
-              {[
-                { icon: Mail, label: 'Email', value: 'resul.ersurer@icloud.com', href: 'mailto:resul.ersurer@icloud.com' },
-                { icon: MessageSquare, label: 'WhatsApp', value: '+90 538 778 17 98', href: 'https://wa.me/905387781798' },
-                { icon: Calendar, label: 'Toplantı Planla', value: 'Kısa keşif görüşmesi', href: '#contact' },
-              ].map((item, i) => (
-                <motion.a
-                  key={i}
-                  href={item.href}
-                  whileHover={{ x: 10, backgroundColor: 'rgba(99, 102, 241, 0.05)' }}
-                  className="flex items-center gap-6 p-4 rounded-2xl glass border border-white/5 transition-all duration-300 group w-fit pr-10"
-                >
-                  <div className="w-12 h-12 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 group-hover:bg-indigo-500 group-hover:text-white transition-all duration-300 shadow-lg shadow-indigo-500/5">
-                    <item.icon size={24} />
-                  </div>
-                  <div>
-                    <div className="text-xs text-gray-500 font-bold uppercase tracking-widest">{item.label}</div>
-                    <div className="text-white font-semibold">{item.value}</div>
-                  </div>
-                </motion.a>
-              ))}
+            <div className="mt-8 border-t border-[#34445d] pt-5 sm:mt-10">
+              <h3 className="text-sm font-semibold text-[#a8caff]">Doğrudan iletişim</h3>
+              <address className="mt-3 grid gap-2 not-italic">
+                {channels.map(({ Icon, label, value, href }) => (
+                  <a key={href} href={href} className="group flex min-w-0 items-center gap-3 rounded-xl border border-[#34445d] px-3 py-3 hover:border-[#7093c4] hover:bg-[#192a43] sm:px-4">
+                    <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-[#a8caff]" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-xs text-[#becce0]">{label}</span>
+                      <span className="block break-words text-sm font-medium">{value}</span>
+                    </span>
+                    <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0 text-[#a8caff]" />
+                  </a>
+                ))}
+              </address>
             </div>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="p-1 pr-1 bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-cyan-500/20 rounded-[3rem]"
-          >
-            <div className="p-8 sm:p-10 lg:p-12 rounded-[2.9rem] bg-slate-950/90 backdrop-blur-3xl relative overflow-hidden">
-              <h4 className="text-2xl sm:text-3xl font-bold text-white mb-10">Hızlı Mesaj Gönder</h4>
-
-              <form className="space-y-6 relative z-10" onSubmit={handleSubmit}>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">Ad Soyad</label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      placeholder="Resul Ersürer"
-                      className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-white placeholder:text-gray-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all duration-300 hover:bg-white/10"
-                    />
+          <div className="min-w-0 p-6 sm:p-9 lg:p-10">
+            <h3 className="text-2xl font-semibold tracking-tight text-[#10203a]">Proje ve teklif talebi</h3>
+            <p className="mt-2 text-sm text-[#475569]">Yıldızlı (*) alanlar zorunludur.</p>
+            <form onSubmit={handleSubmit} className="mt-6" aria-busy={status === 'submitting'}>
+              <fieldset disabled={status === 'submitting'} className="grid min-w-0 gap-x-5 gap-y-4 sm:grid-cols-2">
+                <label className="contact-label">
+                  Ad Soyad *
+                  <input className="contact-field" name="name" autoComplete="name" value={form.name} onChange={event => updateField('name', event.target.value)} required />
+                </label>
+                <label className="contact-label">
+                  Şirket veya kurum
+                  <input className="contact-field" name="company" autoComplete="organization" value={form.company} onChange={event => updateField('company', event.target.value)} />
+                </label>
+                <label className="contact-label">
+                  E-posta *
+                  <input className="contact-field" name="email" type="email" autoComplete="email" value={form.email} onChange={event => updateField('email', event.target.value)} required />
+                </label>
+                <label className="contact-label">
+                  Telefon *
+                  <input className="contact-field" name="phone" type="tel" autoComplete="tel" value={form.phone} onChange={event => updateField('phone', event.target.value)} required />
+                </label>
+                <label className="contact-label sm:col-span-2">
+                  İlgilendiğiniz hizmet *
+                  <select className="contact-field" name="projectType" value={form.projectType} onChange={event => updateField('projectType', event.target.value)} required>
+                    <option value="" disabled>Hizmet seçin</option>
+                    {PROJECT_TYPES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                  </select>
+                </label>
+                {form.product && (
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-sm text-[#10203a] sm:col-span-2">
+                    <p className="min-w-0 break-words"><strong>Seçilen ürün</strong> {form.product}</p>
+                    <button type="button" className="text-xs font-semibold text-blue-800 hover:underline" onClick={() => updateField('product', '')}>Seçimi kaldır</button>
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">E-Posta</label>
-                    <input
-                      type="email"
-                      required
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      placeholder="resul@example.com"
-                      className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-white placeholder:text-gray-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all duration-300 hover:bg-white/10"
-                    />
-                  </div>
+                )}
+                <label className="contact-label">
+                  Tahmini bütçe
+                  <select className="contact-field" name="budget" value={form.budget} onChange={event => updateField('budget', event.target.value)}>
+                    <option value="">Henüz belirlenmedi</option>
+                    {BUDGET_OPTIONS.map(option => <option key={option}>{option}</option>)}
+                  </select>
+                </label>
+                <label className="contact-label">
+                  Hedef teslim süresi
+                  <select className="contact-field" name="timeline" value={form.timeline} onChange={event => updateField('timeline', event.target.value)}>
+                    <option value="">Henüz belirlenmedi</option>
+                    {TIMELINE_OPTIONS.map(option => <option key={option}>{option}</option>)}
+                  </select>
+                </label>
+                <label className="contact-label sm:col-span-2">
+                  Proje özeti *
+                  <textarea className="contact-field min-h-24 resize-y" name="message" rows={3} value={form.message} onChange={event => updateField('message', event.target.value)} placeholder="Projenin amacı, ihtiyaç duyduğunuz işlevler ve varsa mevcut sistemleriniz." required />
+                </label>
+                <div className="sm:col-span-2">
+                  <button type="submit" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#184ca8] px-5 py-3 text-sm font-semibold text-[#fff] hover:bg-[#143e88] disabled:opacity-60 sm:w-auto">
+                    {status === 'submitting' ? 'Gönderiliyor…' : 'Talebi gönder'}
+                    <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+                  </button>
                 </div>
-
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">Telefon</label>
-                  <input
-                    type="tel"
-                    required
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    placeholder="+90 5XX XXX XX XX"
-                    className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-white placeholder:text-gray-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all duration-300 hover:bg-white/10"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">Proje Türü</label>
-                  <div className="relative">
-                    <select
-                      value={formData.projectType}
-                      onChange={(e) => setFormData({ ...formData, projectType: e.target.value })}
-                      className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-white focus:outline-none focus:border-indigo-500 transition-all duration-300 appearance-none hover:bg-white/10"
-                    >
-                      {PROJECT_TYPES.map((projectType) => (
-                        <option key={projectType} className="bg-slate-900" value={projectType}>
-                          {projectType}
-                        </option>
-                      ))}
-                    </select>
-                    <div className="absolute right-6 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
-                      <Send className="w-4 h-4 rotate-90" />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">Bütçe Aralığı</label>
-                    <div className="relative">
-                      <select
-                        value={formData.budget}
-                        onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-                        className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-white focus:outline-none focus:border-indigo-500 transition-all duration-300 appearance-none hover:bg-white/10"
-                      >
-                        {BUDGET_OPTIONS.map((budget) => (
-                          <option key={budget} className="bg-slate-900" value={budget}>
-                            {budget}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">Teslim Hedefi</label>
-                    <div className="relative">
-                      <select
-                        value={formData.timeline}
-                        onChange={(e) => setFormData({ ...formData, timeline: e.target.value })}
-                        className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-white focus:outline-none focus:border-indigo-500 transition-all duration-300 appearance-none hover:bg-white/10"
-                      >
-                        {TIMELINE_OPTIONS.map((timeline) => (
-                          <option key={timeline} className="bg-slate-900" value={timeline}>
-                            {timeline}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">Mesajınız</label>
-                  <textarea
-                    rows={4}
-                    required
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    placeholder="İşletmeniz, ürün fikriniz veya otomasyon ihtiyacınızdan bahsedin..."
-                    className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-white placeholder:text-gray-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all duration-300 resize-none hover:bg-white/10"
-                  />
-                </div>
-
-                <motion.button
-                  type="submit"
-                  disabled={status === 'loading' || status === 'success'}
-                  whileHover={{ scale: (status === 'loading' || status === 'success') ? 1 : 1.02 }}
-                  whileTap={{ scale: (status === 'loading' || status === 'success') ? 1 : 0.98 }}
-                  className={`w-full py-5 rounded-2xl font-bold text-white shadow-xl flex items-center justify-center gap-3 transition-all duration-500 ${
-                    status === 'success'
-                      ? 'bg-emerald-500 shadow-emerald-500/20'
-                      : status === 'error'
-                      ? 'bg-red-500 shadow-red-500/20'
-                      : 'gradient-bg shadow-indigo-500/20'
-                  } disabled:cursor-not-allowed`}
-                >
-                  {status === 'loading' ? (
-                    <>
-                      <Loader2 className="w-5 h-5 animate-spin" />
-                      İşleniyor...
-                    </>
-                  ) : status === 'success' ? (
-                    <>
-                      <CheckCircle className="w-5 h-5 animate-bounce" />
-                      Başarıyla Gönderildi!
-                    </>
-                  ) : status === 'error' ? (
-                    <>
-                      <AlertCircle className="w-5 h-5 animate-pulse" />
-                      Tekrar Deneyin
-                    </>
-                  ) : (
-                    <>
-                      Ücretsiz Yazılım Analizi Talep Et
-                      <Send size={20} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-300" />
-                    </>
-                  )}
-                </motion.button>
-
-                <AnimatePresence>
-                  {status === 'error' && (
-                    <motion.p
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0 }}
-                      className="text-red-400 text-sm text-center font-bold"
-                    >
-                      Gönderim başarısız. Lütfen bilgilerinizi kontrol edin.
-                    </motion.p>
-                  )}
-                  {status === 'success' && (
-                    <motion.p
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0 }}
-                      className="text-emerald-400 text-sm text-center font-bold"
-                    >
-                      Mesajınız admin paneline başarıyla kaydedildi!
-                    </motion.p>
-                  )}
-                </AnimatePresence>
-              </form>
-
-              <div className="absolute -right-4 -bottom-4 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl" />
-            </div>
-          </motion.div>
+              </fieldset>
+              {status === 'success' && <p role="status" className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm font-medium text-emerald-900">Talebinizi aldık. Paylaştığınız iletişim bilgileri üzerinden size dönüş yapacağız.</p>}
+              {status === 'error' && <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-900">{error}</p>}
+            </form>
+          </div>
         </div>
       </div>
     </section>

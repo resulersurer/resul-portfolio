@@ -266,3 +266,20 @@ button.gradient-bg:hover {
     box-shadow: var(--shadow-hover) !important;
   }
 }
+
+#contact .contact-label {
+  @apply block min-w-0 text-sm font-medium text-slate-800;
+}
+
+#contact .contact-field {
+  @apply mt-1.5 block min-h-11 w-full min-w-0 border px-3 py-2.5 text-sm;
+  border-radius: 8px !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: none;
+}
+
+#contact .contact-field:focus {
+  border-color: #2563eb !important;
+  outline: 2px solid #93c5fd;
+  outline-offset: 1px;
+}
