@@ -1,151 +1,99 @@
-'use client'
-
-import { motion } from 'framer-motion'
-import { Github, Linkedin, Mail, ArrowUp, ExternalLink } from 'lucide-react'
-import Link from 'next/link'
+import { ArrowUp, ArrowUpRight, Github, Linkedin, Mail, MessageCircle } from 'lucide-react'
 import Image from 'next/image'
+import Link from 'next/link'
+import { serviceOffers } from '@/lib/service-offerings'
+
+const navigation = [
+  { label: 'Yazılım ürünleri', href: '/#portfolio' },
+  { label: 'Sektörel çözümler', href: '/#sectors' },
+  { label: 'Kurumsal', href: '/#about' },
+  { label: 'Teknoloji Blogu', href: '/blog' },
+  { label: 'İletişim formu', href: '/#contact' },
+]
+
+const profiles = [
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/resulersurer/', Icon: Linkedin },
+  { label: 'GitHub', href: 'https://github.com/resulersurer', Icon: Github },
+]
+
+const channels = [
+  { label: 'E-posta', value: 'resul.ersurer@icloud.com', href: 'mailto:resul.ersurer@icloud.com', Icon: Mail },
+  { label: 'WhatsApp', value: '+90 538 778 17 98', href: 'https://wa.me/905387781798', Icon: MessageCircle },
+]
+
+const footerLink = 'inline-block py-1.5 text-sm leading-5 text-[#becce0] hover:text-[#fff] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a8caff]'
 
 export default function Footer() {
-  const currentYear = new Date().getFullYear()
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
+  const year = new Date().getFullYear()
 
   return (
-    <footer className="relative pt-20 sm:pt-24 lg:pt-28 pb-12 px-5 sm:px-8 lg:px-10 border-t border-white/5 bg-slate-950">
-      <div className="max-w-6xl mx-auto">
-
-        {/* CTA Banner */}
-        <div className="mb-20 p-8 sm:p-10 rounded-3xl glass border border-indigo-500/20 flex flex-col md:flex-row items-center justify-between gap-8">
-          <div>
-            <p className="text-sm font-bold text-indigo-400 uppercase tracking-widest mb-1">Ürününüzü Konuşalım</p>
-            <h3 className="text-2xl font-black text-white">Uygun Yazılım Çözümünü Birlikte Netleştirelim</h3>
-            <p className="text-gray-400 mt-1 text-sm">Web sitesi, özel yazılım, bulut altyapısı veya otomasyon ihtiyacınızı değerlendirelim.</p>
-          </div>
-          <Link
-            href="/#contact"
-            className="shrink-0 px-9 py-5 rounded-xl gradient-bg text-white font-bold text-sm hover:scale-105 transition-transform shadow-lg shadow-indigo-500/20"
-          >
-            Ücretsiz Proje Analizi Al
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-20">
-
-          {/* Brand Section */}
-          <div className="md:col-span-2 space-y-6">
-            <motion.div
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              className="flex items-center gap-2"
-            >
-              <Link href="/">
-                <Image src="/images/logo.png" alt="Ersürer Logo" width={160} height={40} className="h-10 w-auto" />
-              </Link>
-            </motion.div>
-            <p className="text-gray-400 text-base leading-relaxed max-w-sm">
-              Ersürer Yazılım ve Teknoloji olarak her sektörden işletme için web, özel yazılım, bulut altyapısı ve otomasyon çözümleri geliştiriyoruz.
-            </p>
-            {/* Social Links — prominent */}
-            <div className="space-y-3">
-              <p className="text-xs font-bold text-gray-500 uppercase tracking-widest">Profesyonel Profiller</p>
-              <div className="flex flex-wrap gap-3">
-                <a
-                  href="https://github.com/resulersurr"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl glass border border-white/10 text-gray-300 hover:text-white hover:border-indigo-500/40 transition-all text-sm font-medium"
-                  aria-label="GitHub Profili"
-                >
-                  <Github className="w-4 h-4" /> GitHub
-                  <ExternalLink className="w-3 h-3 opacity-50" />
-                </a>
-                <a
-                  href="https://www.linkedin.com/in/resulersurer/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl glass border border-white/10 text-gray-300 hover:text-white hover:border-indigo-500/40 transition-all text-sm font-medium"
-                  aria-label="LinkedIn Profili"
-                >
-                  <Linkedin className="w-4 h-4" /> LinkedIn
-                  <ExternalLink className="w-3 h-3 opacity-50" />
-                </a>
-                <a
-                  href="mailto:resul.ersurer@icloud.com"
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl glass border border-white/10 text-gray-300 hover:text-white hover:border-indigo-500/40 transition-all text-sm font-medium"
-                  aria-label="E-posta"
-                >
-                  <Mail className="w-4 h-4" /> E-posta
-                </a>
-              </div>
-            </div>
-          </div>
-
-          {/* Hizmetler */}
-          <nav aria-label="Hizmetler">
-            <h4 className="text-white font-bold text-sm uppercase tracking-[0.2em] mb-6">Hizmetler</h4>
-            <ul className="space-y-3">
-              {[
-                { name: 'SaaS MVP Geliştirme', href: '/services/saas-mvp-gelistirme' },
-                { name: 'AI Otomasyon', href: '/services/ai-otomasyon' },
-                { name: 'Next.js İşletme Web Sitesi', href: '/services/nextjs-isletme-web-sitesi' },
-                { name: 'Admin Panel ve Dashboard', href: '/services/admin-panel-dashboard' },
-                { name: 'Vercel Danışmanlık', href: '/services/vercel-danismanlik' },
-                { name: 'Hazır SaaS Ürünleri', href: '/services/hazir-saas-urunleri' },
-              ].map((link) => (
-                <li key={link.name}>
-                  <Link href={link.href} className="text-gray-400 hover:text-indigo-400 transition-colors duration-200 flex items-center group text-sm">
-                    <span className="w-0 group-hover:w-4 h-px bg-indigo-400 mr-0 group-hover:mr-2 transition-all duration-300" />
-                    {link.name}
-                  </Link>
+    <footer className="border-t border-[#263854] bg-[#0b1628] text-[#f8fafc]">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="grid gap-x-8 gap-y-8 py-10 sm:grid-cols-2 sm:py-12 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,1fr)]">
+          <div className="min-w-0">
+            <Link href="/" className="inline-flex items-center gap-3 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a8caff]">
+              <Image src="/images/logo2.png" alt="" width={38} height={38} className="h-[38px] w-[38px] rounded-lg object-contain" />
+              <span className="text-base font-semibold leading-tight">
+                Ersürer
+                <span className="block text-xs font-medium text-[#becce0]">Yazılım ve Teknoloji</span>
+              </span>
+            </Link>
+            <p className="mt-4 max-w-xs text-sm leading-6 text-[#becce0]">İşletmeler için özel yazılım, web, bulut altyapısı ve otomasyon çözümleri.</p>
+            <ul aria-label="Profesyonel profiller" className="mt-5 flex flex-wrap gap-2">
+              {profiles.map(({ label, href, Icon }) => (
+                <li key={href}>
+                  <a href={href} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#34445d] px-3 text-xs font-semibold text-[#dbe7fa] hover:border-[#88a8d5] hover:bg-[#192a43]">
+                    <Icon aria-hidden="true" className="h-4 w-4" /> {label}
+                  </a>
                 </li>
+              ))}
+            </ul>
+          </div>
+
+          <nav aria-label="Altbilgi hizmetleri" className="min-w-0">
+            <h2 className="mb-2 font-semibold">Hizmetler</h2>
+            <ul>
+              {serviceOffers.map(({ title, path }) => (
+                <li key={path}><Link href={path} className={footerLink}>{title}</Link></li>
               ))}
             </ul>
           </nav>
 
-          {/* İçerik & Ürünler */}
-          <nav aria-label="İçerik ve Ürünler">
-            <h4 className="text-white font-bold text-sm uppercase tracking-[0.2em] mb-6">İçerik & Ürünler</h4>
-            <ul className="space-y-3">
-              {[
-                { name: 'Blog Yazıları', href: '/blog' },
-                { name: 'Dijital Ürünler', href: '/#portfolio' },
-                { name: 'Sektörel Çözümler', href: '/#sectors' },
-                { name: 'Kurumsal', href: '/#about' },
-                { name: 'İletişim', href: '/#contact' },
-              ].map((link) => (
-                <li key={link.name}>
-                  <Link href={link.href} className="text-gray-400 hover:text-indigo-400 transition-colors duration-200 flex items-center group text-sm">
-                    <span className="w-0 group-hover:w-4 h-px bg-indigo-400 mr-0 group-hover:mr-2 transition-all duration-300" />
-                    {link.name}
-                  </Link>
-                </li>
+          <nav aria-label="Altbilgi site bağlantıları" className="min-w-0">
+            <h2 className="mb-2 font-semibold">Site bağlantıları</h2>
+            <ul>
+              {navigation.map(({ label, href }) => (
+                <li key={href}><Link href={href} className={footerLink}>{label}</Link></li>
               ))}
             </ul>
           </nav>
+
+          <div className="min-w-0">
+            <h2 className="mb-3 font-semibold">İletişim</h2>
+            <address className="space-y-3 not-italic">
+              {channels.map(({ label, value, href, Icon }) => (
+                <a key={href} href={href} className="flex min-w-0 items-start gap-2.5 rounded-sm text-[#dbe7fa] hover:text-[#fff] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a8caff]">
+                  <Icon aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#a8caff]" />
+                  <span className="min-w-0">
+                    <span className="block text-xs text-[#becce0]">{label}</span>
+                    <span className="block break-words text-sm">{value}</span>
+                  </span>
+                </a>
+              ))}
+            </address>
+            <Link href="/#contact" className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#224579] px-3.5 text-sm font-semibold text-[#fff] hover:bg-[#2e5691]">
+              Teklif talebi oluştur <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+            </Link>
+          </div>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="flex flex-col md:flex-row items-center gap-4 text-gray-500 text-sm">
-            <p>© {currentYear} Ersürer Yazılım ve Teknoloji. Tüm hakları saklıdır.</p>
-          </div>
-          <div className="flex items-center gap-4">
-            <motion.button
-              onClick={scrollToTop}
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              className="w-10 h-10 rounded-full glass border border-white/10 flex items-center justify-center text-white hover:bg-indigo-500 transition-all duration-300 ml-2"
-              aria-label="Yukarı Çık"
-            >
-              <ArrowUp size={16} />
-            </motion.button>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-[#34445d] py-4">
+          <p className="text-sm leading-6 text-[#becce0]">© {year} Ersürer Yazılım ve Teknoloji. Tüm hakları saklıdır.</p>
+          <a href="#top" className="inline-flex min-h-10 items-center gap-2 rounded-sm text-sm font-semibold text-[#dbe7fa] hover:text-[#fff] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a8caff]">
+            Başa dön <ArrowUp aria-hidden="true" className="h-4 w-4" />
+          </a>
         </div>
       </div>
     </footer>
   )
 }
-
-
