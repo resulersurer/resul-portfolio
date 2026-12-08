@@ -1,10 +1,10 @@
 'use client'
 
-import { useState, useEffect, useMemo, useCallback } from 'react'
-import { useRouter } from 'next/navigation'
+import { Suspense, useState, useEffect, useMemo, useCallback } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { 
-  Menu, X, CheckCircle, Trash2, CheckSquare, Square, Plus
+  X, CheckCircle, Trash2, CheckSquare, Square, Plus
 } from 'lucide-react'
 
 // Hooks
@@ -15,8 +15,9 @@ import { useAdminProjects } from '@/hooks/admin/useAdminProjects'
 import { useAdminChats } from '@/hooks/admin/useAdminChats'
 
 // Components
-import AdminSidebar from '@/components/admin/AdminSidebar'
-import type { AdminTab } from '@/components/admin/AdminSidebar'
+import AdminShell from '@/components/admin/AdminShell'
+import AdminOverview from '@/components/admin/AdminOverview'
+import { adminViews, getAdminTab } from '@/lib/admin-navigation'
 import CampaignsTab from '@/components/admin/CampaignsTab'
 import Link from 'next/link'
 import AdminHeader from '@/components/admin/AdminHeader'
@@ -34,21 +35,28 @@ import ConfirmModal from '@/components/admin/ConfirmModal'
 import EmptyState from '@/components/admin/EmptyState'
 
 // Types
-import { Message, Payment, Project, ChatSession } from '@/types/admin'
+import { Message, Project, ChatSession } from '@/types/admin'
 
 export default function AdminDashboard() {
-  const router = useRouter()
-  
-  // State
-  const [activeTab, setActiveTab] = useState<AdminTab>('overview')
-  const [sidebarOpen, setSidebarOpen] = useState(false)
+  return (
+    <Suspense fallback={<AdminShell activeView="overview"><p role="status">Yönetim paneli yükleniyor…</p></AdminShell>}>
+      <DashboardContent />
+    </Suspense>
+  )
+}
+
+function DashboardContent() {
+  const params = useSearchParams()
+  const activeTab = getAdminTab(params.get('view'))
+  const unreadOnly = activeTab === 'messages' && params.get('filter') === 'unread'
+  const pendingOnly = activeTab === 'payments' && params.get('filter') === 'pending'
+
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set())
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest')
   
   // Modals State
   const [selectedMessage, setSelectedMessage] = useState<Message | null>(null)
-  const [selectedPayment, setSelectedPayment] = useState<Payment | null>(null)
   const [selectedChat, setSelectedChat] = useState<ChatSession | null>(null)
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
@@ -83,7 +91,20 @@ export default function AdminDashboard() {
     chats, fetchChats, deleteChat, loading: chatsLoading
   } = useAdminChats()
 
-  const loading = messagesLoading || paymentsLoading || servicesLoading || projectsLoading || chatsLoading
+  const overviewLoading = messagesLoading || paymentsLoading || servicesLoading
+  const loading = activeTab === 'messages' ? messagesLoading :
+    activeTab === 'payments' ? paymentsLoading :
+    activeTab === 'chats' ? chatsLoading : projectsLoading
+
+  useEffect(() => {
+    setSearchQuery('')
+    setSelectedItems(new Set())
+    setSortOrder('newest')
+    setSelectedMessage(null)
+    setSelectedChat(null)
+    setIsEditModalOpen(false)
+    setConfirmModal(current => ({ ...current, isOpen: false }))
+  }, [activeTab, unreadOnly, pendingOnly])
 
   // Initial Fetch
   useEffect(() => {
@@ -100,6 +121,7 @@ export default function AdminDashboard() {
 
   const filteredMessages = useMemo(() => {
     return messages
+      .filter(message => !unreadOnly || !message.read)
       .filter(m => 
         m.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         m.message.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -112,10 +134,11 @@ export default function AdminDashboard() {
         const timeB = new Date(b.createdAt).getTime()
         return sortOrder === 'newest' ? timeB - timeA : timeA - timeB
       })
-  }, [messages, searchQuery, sortOrder])
+  }, [messages, searchQuery, sortOrder, unreadOnly])
 
   const filteredPayments = useMemo(() => {
     return payments
+      .filter(payment => !pendingOnly || payment.status === 'pending')
       .filter(p => 
         p.serviceName.toLowerCase().includes(searchQuery.toLowerCase()) ||
         p.txid.toLowerCase().includes(searchQuery.toLowerCase())
@@ -125,7 +148,7 @@ export default function AdminDashboard() {
         const timeB = new Date(b.createdAt).getTime()
         return sortOrder === 'newest' ? timeB - timeA : timeA - timeB
       })
-  }, [payments, searchQuery, sortOrder])
+  }, [payments, searchQuery, sortOrder, pendingOnly])
 
   const filteredChats = useMemo(() => {
     return chats
@@ -150,12 +173,6 @@ export default function AdminDashboard() {
   }, [projects, searchQuery, sortOrder])
 
   // Handlers
-  const handleLogout = async () => {
-    await fetch('/api/admin/logout', { method: 'POST' })
-    router.push('/admin/login')
-    router.refresh()
-  }
-
   const toggleSelection = (id: string) => {
     const newSelected = new Set(selectedItems)
     if (newSelected.has(id)) newSelected.delete(id)
@@ -163,17 +180,14 @@ export default function AdminDashboard() {
     setSelectedItems(newSelected)
   }
 
+  const selectableItems = activeTab === 'messages' ? filteredMessages :
+    activeTab === 'payments' ? filteredPayments :
+    activeTab === 'chats' ? filteredChats : []
+  const visibleSelectedIds = selectableItems.filter(item => selectedItems.has(item.id)).map(item => item.id)
+  const allVisibleSelected = visibleSelectedIds.length > 0 && visibleSelectedIds.length === selectableItems.length
+
   const selectAll = () => {
-    const currentItems = 
-      activeTab === 'messages' ? filteredMessages : 
-      activeTab === 'payments' ? filteredPayments : 
-      activeTab === 'chats' ? filteredChats : []
-      
-    if (selectedItems.size === currentItems.length && currentItems.length > 0) {
-      setSelectedItems(new Set())
-    } else {
-      setSelectedItems(new Set(currentItems.map(i => i.id)))
-    }
+    setSelectedItems(new Set(allVisibleSelected ? [] : selectableItems.map(item => item.id)))
   }
 
   const handleRefresh = () => {
@@ -199,13 +213,13 @@ export default function AdminDashboard() {
   }, [deleteMessage, deletePayment, deleteProject, deleteChat])
 
   const handleBulkDelete = () => {
-    if (selectedItems.size === 0) return
+    if (visibleSelectedIds.length === 0) return
     setConfirmModal({
       isOpen: true,
       title: 'Toplu Silme',
-      message: `${selectedItems.size} öğeyi silmek istediğinizden emin misiniz?`,
+      message: `${visibleSelectedIds.length} öğeyi silmek istediğinizden emin misiniz?`,
       onConfirm: async () => {
-        const ids = Array.from(selectedItems)
+        const ids = visibleSelectedIds
         for (const id of ids) {
           if (activeTab === 'messages') await deleteMessage(id)
           else if (activeTab === 'payments') await deletePayment(id)
@@ -217,7 +231,7 @@ export default function AdminDashboard() {
   }
 
   const handleBulkRead = async () => {
-    const ids = Array.from(selectedItems)
+    const ids = visibleSelectedIds
     for (const id of ids) {
       const msg = messages.find(m => m.id === id)
       if (msg && !msg.read) await toggleRead(id, false)
@@ -243,254 +257,179 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 font-sans text-slate-200">
-      <div className="flex h-screen overflow-hidden relative pt-14 lg:pt-0">
-        
-        {/* Mobile Header */}
-        <div className="lg:hidden fixed top-0 left-0 right-0 h-14 bg-slate-900/90 backdrop-blur-xl border-b border-white/5 z-[60] flex items-center justify-between px-4">
-          <button onClick={() => setSidebarOpen(!sidebarOpen)} aria-label="Yönetim menüsü" aria-expanded={sidebarOpen} className="p-2 text-slate-400">
-            {sidebarOpen ? <X /> : <Menu />}
-          </button>
-          <span className="font-black text-white">Ersürer <span className="text-indigo-300">Yazılım ve Teknoloji</span></span>
-          <div className="w-8" />
-        </div>
-
-        <AdminSidebar 
+    <AdminShell activeView={activeTab} counts={{ messages: unreadCount, payments: pendingPayments }}>
+      {activeTab === 'overview' ? (
+        <AdminOverview
+          unread={unreadCount}
+          pending={pendingPayments}
+          published={services.filter(service => service.isActive).length}
+          loading={overviewLoading}
+        />
+      ) : activeTab === 'campaigns' ? <CampaignsTab /> : activeTab === 'services' ? (
+        <ServicesTab services={services} loading={servicesLoading} loadError={servicesError} onRefresh={fetchServices} onSave={saveService} onDelete={deleteService} />
+      ) : <>
+        <header className="mb-5 flex flex-wrap items-center justify-between gap-4">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#10203a] sm:text-3xl">{adminViews[activeTab].label}</h1>
+          {activeTab === 'projects' && (
+            <button type="button" onClick={() => { setSelectedProject(null); setIsEditModalOpen(true) }} className="flex items-center gap-2 rounded-lg bg-[#184ca8] px-4 py-2 text-sm font-semibold text-[#fff] hover:bg-[#143e88]">
+              <Plus aria-hidden="true" className="h-4 w-4" /> Yeni proje
+            </button>
+          )}
+        </header>
+        <StatCards
           activeTab={activeTab}
-          setActiveTab={(tab) => { setActiveTab(tab); setSelectedItems(new Set()); setSearchQuery(''); }}
-          sidebarOpen={sidebarOpen}
-          setSidebarOpen={setSidebarOpen}
+          messages={messages}
+          payments={payments}
+          projects={projects}
+          chats={chats}
           unreadCount={unreadCount}
           pendingPayments={pendingPayments}
-          handleLogout={handleLogout}
+          loading={loading}
         />
 
-        <main className="flex-1 flex flex-col min-w-0 bg-slate-950 relative">
-          {activeTab !== 'overview' && activeTab !== 'campaigns' && activeTab !== 'services' && <AdminHeader
-            activeTab={activeTab}
-            searchQuery={searchQuery}
-            setSearchQuery={setSearchQuery}
-            loading={loading}
-            onRefresh={handleRefresh}
-          />}
+        <AdminHeader
+          activeTab={activeTab}
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          loading={loading}
+          onRefresh={handleRefresh}
+          sortOrder={sortOrder}
+          setSortOrder={setSortOrder}
+        />
+        {(unreadOnly || pendingOnly) && (
+          <div className="mb-4 flex flex-wrap items-center gap-3 text-sm">
+            <span className="rounded-md bg-blue-100 px-2.5 py-1 font-semibold text-blue-800">{unreadOnly ? 'Okunmamış talepler' : 'Bekleyen bildirimler'}</span>
+            <Link href={adminViews[activeTab].href} className="font-semibold text-blue-800 hover:underline">Filtreyi kaldır</Link>
+          </div>
+        )}
 
-          <div className="flex-1 overflow-y-auto p-4 lg:p-10">
-            <div className="max-w-5xl mx-auto">
-              
-              {activeTab === 'overview' ? (
-                <section>
-                  <div className="rounded-3xl border border-indigo-400/20 bg-gradient-to-br from-indigo-950 to-slate-900 p-6 sm:p-10">
-                    <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Ersürer Yazılım ve Teknoloji</h1>
-                    <p className="mt-3 max-w-xl text-slate-300">Kampanyalarınızı, müşteri takibinizi ve günlük işlerinizi tek bir panelden yönetin.</p>
-                    <button onClick={() => setActiveTab('campaigns')} className="mt-6 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-500">
-                      Kampanyaları yönet
-                    </button>
-                  </div>
-                  <h2 className="mb-4 mt-8 text-xl font-semibold text-white">İşletme yönetimi</h2>
-                  <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-                    {([
-                      { tab: 'messages', label: 'Gelen mesajlar', detail: 'İletişim taleplerini inceleyin' },
-                      { tab: 'payments', label: 'Ödemeler', detail: 'Ödeme bildirimlerini takip edin' },
-                      { tab: 'services', label: 'Hizmetler', detail: 'Hizmet ve fiyat bilgilerini düzenleyin' },
-                      { tab: 'projects', label: 'Ürünler ve projeler', detail: 'Kurumsal kataloğu ve portföy kayıtlarını yönetin' },
-                      { tab: 'chats', label: 'AI sohbetleri', detail: 'Sohbet geçmişini inceleyin' }
-                    ] as const).map(({ tab, label, detail }) => (
-                      <button key={tab} onClick={() => setActiveTab(tab)} className="rounded-xl border border-white/10 bg-slate-900 p-4 text-left hover:border-indigo-400/50">
-                        <span className="block font-semibold text-white">{label}</span>
-                        <span className="mt-1 block text-sm text-slate-400">{detail}</span>
-                      </button>
-                    ))}
-                    <Link href="/admin/firmalar" className="rounded-xl border border-white/10 bg-slate-900 p-4 hover:border-indigo-400/50">
-                      <span className="block font-semibold text-white">Firma takibi</span>
-                      <span className="mt-1 block text-sm text-slate-400">Firmaları ve görüşmeleri takip edin</span>
-                    </Link>
-                  </div>
-                </section>
-              ) : activeTab === 'campaigns' ? <CampaignsTab /> : activeTab === 'services' ? (
-                <ServicesTab services={services} loading={servicesLoading} loadError={servicesError} onRefresh={fetchServices} onSave={saveService} onDelete={deleteService} />
-              ) : <>
-              <StatCards 
-                activeTab={activeTab}
-                messages={messages}
-                payments={payments}
-                services={services}
-                projects={projects}
-                chats={chats}
-                unreadCount={unreadCount}
-                pendingPayments={pendingPayments}
-              />
+        {/* Bulk Actions */}
+        {visibleSelectedIds.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex items-center gap-2 p-3 bg-indigo-500/10 border border-indigo-500/20 rounded-xl mb-4"
+          >
+            <span className="text-sm text-indigo-400 font-medium ml-2">
+              {visibleSelectedIds.length} öğe seçildi
+            </span>
+            <div className="flex-1" />
+            {activeTab === 'messages' && (
+              <button
+                onClick={handleBulkRead}
+                className="flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 text-sm transition-all"
+              >
+                <CheckCircle className="w-4 h-4" />
+                Okundu
+              </button>
+            )}
+            <button
+              onClick={handleBulkDelete}
+              className="flex items-center gap-2 px-3 py-2 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 text-sm transition-all"
+            >
+              <Trash2 className="w-4 h-4" />
+              Sil
+            </button>
+            <button
+              onClick={() => setSelectedItems(new Set())}
+              className="p-2 text-slate-400 hover:text-white"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </motion.div>
+        )}
 
-              {/* Actions Bar */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                <div className="flex items-center gap-2">
-                  <h2 className="text-xl lg:text-2xl font-black text-white">
-                    {activeTab === 'messages' ? 'Mesajlar' : 
-                     activeTab === 'payments' ? 'Ödemeler' :
-                     activeTab === 'chats' ? 'AI Sohbetleri' :
-                     'Ürünler ve Projeler'}
-                  </h2>
-                  {activeTab === 'projects' && (
-                    <button
-                      onClick={() => {
-                        setSelectedProject(null)
-                        setIsEditModalOpen(true)
-                      }}
-                      className="flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-500 text-white hover:bg-indigo-600 text-sm font-bold transition-all ml-4"
-                    >
-                      <Plus className="w-4 h-4" />
-                      Yeni Ekle
-                    </button>
-                  )}
-                </div>
+        {/* Select All Toggle (for Messages, Payments & Chats) */}
+        {selectableItems.length > 0 && (
+          <div className="mb-4 flex items-center gap-3 rounded-lg border border-slate-200 bg-white px-4 py-2">
+            <button
+              onClick={selectAll}
+              className="flex items-center gap-2 text-sm font-medium text-[#475569] hover:text-blue-800"
+            >
+              {allVisibleSelected ? (
+                <CheckSquare className="w-4 h-4 text-indigo-400" />
+              ) : (
+                <Square className="w-4 h-4" />
+              )}
+              {allVisibleSelected ? 'Seçimi kaldır' : 'Görünenleri seç'}
+            </button>
+          </div>
+        )}
 
-                <div className="flex items-center gap-2">
-                  <select 
-                    value={sortOrder}
-                    onChange={(e) => setSortOrder(e.target.value as any)}
-                    className="bg-white/5 border border-white/5 rounded-lg px-3 py-2 text-xs font-bold text-slate-400 outline-none focus:ring-1 focus:ring-indigo-500"
-                  >
-                    <option value="newest">En Yeni</option>
-                    <option value="oldest">En Eski</option>
-                  </select>
-                </div>
-              </div>
+        {activeTab === 'projects' && (
+          <>
+            <ProductCatalog projects={projects} onChange={fetchProjects} onPublish={publishProject} />
+            <h3 className="mb-4 text-lg font-semibold text-white">Portföy kayıtları</h3>
+          </>
+        )}
 
-              {/* Bulk Actions */}
-              {selectedItems.size > 0 && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="flex items-center gap-2 p-3 bg-indigo-500/10 border border-indigo-500/20 rounded-xl mb-4"
-                >
-                  <span className="text-sm text-indigo-400 font-medium ml-2">
-                    {selectedItems.size} öğe seçildi
-                  </span>
-                  <div className="flex-1" />
-                  {activeTab === 'messages' && (
-                    <button
-                      onClick={handleBulkRead}
-                      className="flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 text-sm transition-all"
-                    >
-                      <CheckCircle className="w-4 h-4" />
-                      Okundu
-                    </button>
-                  )}
-                  <button
-                    onClick={handleBulkDelete}
-                    className="flex items-center gap-2 px-3 py-2 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 text-sm transition-all"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                    Sil
-                  </button>
-                  <button
-                    onClick={() => setSelectedItems(new Set())}
-                    className="p-2 text-slate-400 hover:text-white"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </motion.div>
+        {/* Content Tabs */}
+        <AnimatePresence mode="wait">
+          {loading ? (
+            <div className="space-y-4">
+              {[1, 2, 3].map(i => (
+                <div key={i} className="h-24 rounded-2xl bg-white/5 animate-pulse" />
+              ))}
+            </div>
+          ) : (
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -10 }}
+              transition={{ duration: 0.2 }}
+            >
+              {activeTab === 'messages' && (
+                filteredMessages.length > 0 ? (
+                  <MessagesTab
+                     messages={filteredMessages}
+                     selectedItems={selectedItems}
+                     toggleSelection={toggleSelection}
+                     setSelectedMessage={setSelectedMessage}
+                     toggleRead={toggleRead}
+                     onDelete={(id) => openConfirmDelete(id, 'message')}
+                  />
+                ) : unreadOnly ? <p className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-[#475569]">Okunmamış talep bulunmuyor.</p> : <EmptyState activeTab="messages" />
               )}
 
-              {/* Select All Toggle (for Messages, Payments & Chats) */}
-              {(activeTab === 'messages' || activeTab === 'payments' || activeTab === 'chats') && (
-                <div className="flex items-center gap-3 px-4 py-2 bg-slate-900/30 rounded-lg mb-4">
-                  <button
-                    onClick={selectAll}
-                    className="flex items-center gap-2 text-sm text-slate-400 hover:text-white transition-all"
-                  >
-                    {selectedItems.size > 0 && selectedItems.size === (
-                      activeTab === 'messages' ? filteredMessages.length : 
-                      activeTab === 'payments' ? filteredPayments.length : 
-                      filteredChats.length
-                    ) ? (
-                      <CheckSquare className="w-4 h-4 text-indigo-400" />
-                    ) : (
-                      <Square className="w-4 h-4" />
-                    )}
-                    Tümünü Seç
-                  </button>
-                </div>
+              {activeTab === 'payments' && (
+                filteredPayments.length > 0 ? (
+                  <PaymentsTab
+                    payments={filteredPayments}
+                    selectedItems={selectedItems}
+                    toggleSelection={toggleSelection}
+                    updatePaymentStatus={updatePaymentStatus}
+                    onDelete={(id) => openConfirmDelete(id, 'payment')}
+                  />
+                ) : pendingOnly ? <p className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-[#475569]">Bekleyen ödeme bildirimi bulunmuyor.</p> : <EmptyState activeTab="payments" />
+              )}
+
+              {activeTab === 'chats' && (
+                filteredChats.length > 0 ? (
+                  <ChatsTab
+                    chats={filteredChats}
+                    selectedItems={selectedItems}
+                    toggleSelection={toggleSelection}
+                    setSelectedChat={setSelectedChat}
+                    onDelete={(id) => openConfirmDelete(id, 'chat')}
+                  />
+                ) : <EmptyState activeTab="chats" />
               )}
 
               {activeTab === 'projects' && (
-                <>
-                  <ProductCatalog projects={projects} onChange={fetchProjects} onPublish={publishProject} />
-                  <h3 className="mb-4 text-lg font-semibold text-white">Portföy kayıtları</h3>
-                </>
+                filteredProjects.length > 0 ? (
+                  <ProjectsTab
+                    projects={filteredProjects}
+                    onEdit={(p) => { setSelectedProject(p); setIsEditModalOpen(true); }}
+                    onDelete={(id) => openConfirmDelete(id, 'project')}
+                  />
+                ) : searchQuery.trim() ? <p className="text-sm text-slate-400">Aramanıza uygun portföy kaydı bulunamadı.</p>
+                  : <EmptyState activeTab="projects" />
               )}
-
-              {/* Content Tabs */}
-              <AnimatePresence mode="wait">
-                {loading ? (
-                  <div className="space-y-4">
-                    {[1, 2, 3].map(i => (
-                      <div key={i} className="h-24 rounded-2xl bg-white/5 animate-pulse" />
-                    ))}
-                  </div>
-                ) : (
-                  <motion.div
-                    key={activeTab}
-                    initial={{ opacity: 0, x: 10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -10 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    {activeTab === 'messages' && (
-                      filteredMessages.length > 0 ? (
-                        <MessagesTab 
-                           messages={filteredMessages}
-                           selectedItems={selectedItems}
-                           toggleSelection={toggleSelection}
-                           setSelectedMessage={setSelectedMessage}
-                           toggleRead={toggleRead}
-                           onDelete={(id) => openConfirmDelete(id, 'message')}
-                        />
-                      ) : <EmptyState activeTab="messages" />
-                    )}
-
-                    {activeTab === 'payments' && (
-                      filteredPayments.length > 0 ? (
-                        <PaymentsTab 
-                          payments={filteredPayments}
-                          selectedItems={selectedItems}
-                          toggleSelection={toggleSelection}
-                          setSelectedPayment={setSelectedPayment}
-                          updatePaymentStatus={updatePaymentStatus}
-                          onDelete={(id) => openConfirmDelete(id, 'payment')}
-                        />
-                      ) : <EmptyState activeTab="payments" />
-                    )}
-
-                    {activeTab === 'chats' && (
-                      filteredChats.length > 0 ? (
-                        <ChatsTab 
-                          chats={filteredChats}
-                          selectedItems={selectedItems}
-                          toggleSelection={toggleSelection}
-                          setSelectedChat={setSelectedChat}
-                          onDelete={(id) => openConfirmDelete(id, 'chat')}
-                        />
-                      ) : <EmptyState activeTab="chats" />
-                    )}
-
-                    {activeTab === 'projects' && (
-                      filteredProjects.length > 0 ? (
-                        <ProjectsTab 
-                          projects={filteredProjects}
-                          onEdit={(p) => { setSelectedProject(p); setIsEditModalOpen(true); }}
-                          onDelete={(id) => openConfirmDelete(id, 'project')}
-                        />
-                      ) : searchQuery.trim() ? <p className="text-sm text-slate-400">Aramanıza uygun portföy kaydı bulunamadı.</p>
-                        : <EmptyState activeTab="projects" />
-                    )}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-              </>}
-            </div>
-          </div>
-        </main>
-      </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </>}
 
       {/* Modals */}
       <AnimatePresence>
@@ -526,6 +465,6 @@ export default function AdminDashboard() {
         title={confirmModal.title}
         message={confirmModal.message}
       />
-    </div>
+    </AdminShell>
   )
 }

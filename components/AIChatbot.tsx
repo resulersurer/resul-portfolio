@@ -1,5 +1,7 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
+
 import React, { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { MessageSquare, X, Send, Bot, Sparkles, RefreshCw, ChevronRight, ArrowRight, Smartphone, User } from 'lucide-react'
@@ -18,6 +20,11 @@ const QUICK_QUESTIONS = [
 ]
 
 export default function AIChatbot() {
+  const pathname = usePathname()
+  return pathname === '/admin' || pathname.startsWith('/admin/') ? null : <PublicChatbot />
+}
+
+function PublicChatbot() {
   const [isOpen, setIsOpen] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
   const [inputValue, setInputValue] = useState('')

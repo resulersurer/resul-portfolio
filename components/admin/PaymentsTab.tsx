@@ -9,7 +9,6 @@ interface PaymentsTabProps {
   payments: Payment[]
   selectedItems: Set<string>
   toggleSelection: (id: string) => void
-  setSelectedPayment: (payment: Payment) => void
   updatePaymentStatus: (id: string, status: 'verified' | 'rejected') => void
   onDelete: (id: string) => void
 }
@@ -18,7 +17,6 @@ export default function PaymentsTab({
   payments,
   selectedItems,
   toggleSelection,
-  setSelectedPayment,
   updatePaymentStatus,
   onDelete
 }: PaymentsTabProps) {
@@ -52,8 +50,7 @@ export default function PaymentsTab({
           </button>
 
           <div 
-            className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pl-8 lg:pl-10 cursor-pointer"
-            onClick={() => setSelectedPayment(payment)}
+            className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pl-8 lg:pl-10"
           >
             <div className="flex-1 space-y-2">
               <div className="flex flex-wrap items-center gap-2">
@@ -73,7 +70,7 @@ export default function PaymentsTab({
                 <span className="font-bold text-white">{payment.serviceName}</span>
               </div>
 
-              <code className="block text-xs font-mono text-slate-400 truncate max-w-xs">
+              <code className="block text-xs font-mono text-slate-400 break-all max-w-md">
                 {payment.txid}
               </code>
             </div>
@@ -86,6 +83,7 @@ export default function PaymentsTab({
                       e.stopPropagation()
                       updatePaymentStatus(payment.id, 'verified')
                     }}
+                    aria-label="Ödemeyi onayla"
                     className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-all"
                   >
                     <CheckCircle className="w-4 h-4 lg:w-5 lg:h-5" />
@@ -95,6 +93,7 @@ export default function PaymentsTab({
                       e.stopPropagation()
                       updatePaymentStatus(payment.id, 'rejected')
                     }}
+                    aria-label="Ödemeyi reddet"
                     className="p-2 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-all"
                   >
                     <AlertCircle className="w-4 h-4 lg:w-5 lg:h-5" />

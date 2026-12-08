@@ -1,27 +1,17 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import AdminShell from '@/components/admin/AdminShell'
 import {
   Plus,
   Search,
-  Filter,
   Phone,
-  MessageSquare,
   CalendarDays,
-  CheckCircle2,
   X,
   Pencil,
   Trash2,
-  ExternalLink,
-  ClipboardList,
-  Clock3,
-  Calendar,
   Zap,
-  ArrowUpDown,
-  ChevronLeft,
-  FileText,
-  CheckSquare,
 } from 'lucide-react'
 
 const WEBSITE_STATUSES = [
@@ -107,8 +97,9 @@ export default function AdminLeadPage() {
   const [meetingState, setMeetingState] = useState(initialMeeting)
   const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null)
 
-  const fetchLeads = async () => {
+  const fetchLeads = useCallback(async () => {
     setLoading(true)
+    setError('')
     try {
       const response = await fetch('/api/admin/leads')
       if (response.status === 401) {
@@ -128,11 +119,11 @@ export default function AdminLeadPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [router])
 
   useEffect(() => {
-    fetchLeads()
-  }, [])
+    void fetchLeads()
+  }, [fetchLeads])
 
   const filteredLeads = useMemo(() => {
     return leads.filter((lead) => {
@@ -309,31 +300,18 @@ export default function AdminLeadPage() {
   }, [filteredLeads])
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <div className="max-w-7xl mx-auto px-4 py-6 lg:px-10">
+    <AdminShell activeView="leads">
+      <section aria-labelledby="lead-page-title">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
           <div>
-            <div className="inline-flex items-center gap-2 text-slate-400 text-xs uppercase tracking-[0.3em] mb-2">
-              <ClipboardList className="w-4 h-4" />
-              Firma Takip / Leads
-            </div>
-            <h1 className="text-3xl font-black">İstanbul Potansiyel Firmalar</h1>
-            <p className="mt-2 text-slate-400 max-w-2xl">
-              Web sitesi olmayan ya da doğrulanması gereken potansiyel firmaların takibi için özel admin yönetim paneli.
-            </p>
+            <h1 id="lead-page-title" className="text-2xl font-semibold tracking-tight text-[#10203a] sm:text-3xl">Firma Takibi</h1>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-[#475569]">Potansiyel firmaları, teklif durumlarını ve sonraki görüşmeleri takip edin.</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <a
-              href="/admin"
-              className="inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-slate-100 hover:bg-white/10 transition"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              Admin Dashboard
-            </a>
             <button
               onClick={openAddLead}
-              className="inline-flex items-center gap-2 rounded-2xl bg-indigo-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 hover:bg-indigo-400 transition"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#184ca8] px-4 py-2.5 text-sm font-semibold text-[#fff] hover:bg-[#143e88]"
             >
               <Plus className="w-4 h-4" />
               Firma Ekle
@@ -342,24 +320,24 @@ export default function AdminLeadPage() {
         </div>
 
         <div className="grid gap-4 lg:grid-cols-3 mb-6">
-          <div className="rounded-3xl border border-white/10 bg-slate-900/80 p-5 shadow-xl shadow-slate-950/20">
+          <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-950/20">
             <p className="text-slate-400 text-sm">Toplam Firma</p>
             <p className="mt-2 text-3xl font-black text-white">{leadSummary.total}</p>
           </div>
-          <div className="rounded-3xl border border-white/10 bg-slate-900/80 p-5 shadow-xl shadow-slate-950/20">
-            <p className="text-slate-400 text-sm">Yeni Leads</p>
+          <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-950/20">
+            <p className="text-slate-400 text-sm">Yeni Firma</p>
             <p className="mt-2 text-3xl font-black text-white">{leadSummary.newLeads}</p>
           </div>
-          <div className="rounded-3xl border border-white/10 bg-slate-900/80 p-5 shadow-xl shadow-slate-950/20">
+          <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-950/20">
             <p className="text-slate-400 text-sm">Randevu Alındı</p>
             <p className="mt-2 text-3xl font-black text-white">{leadSummary.planned}</p>
           </div>
         </div>
 
-        <div className="rounded-3xl border border-white/10 bg-slate-900/80 p-5 shadow-xl shadow-slate-950/20 mb-6">
+        <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-950/20 mb-6">
           <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr_1fr_1fr] items-end">
             <label className="block">
-              <span className="text-sm text-slate-400">Ara / Firma adı / Telefon</span>
+              <span className="text-sm text-slate-400">Firma adı veya telefon</span>
               <div className="mt-2 relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 w-4 h-4" />
                 <input
@@ -400,7 +378,7 @@ export default function AdminLeadPage() {
             </label>
 
             <label className="block">
-              <span className="text-sm text-slate-400">Lead Durumu</span>
+              <span className="text-sm text-slate-400">Takip Durumu</span>
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
@@ -415,24 +393,24 @@ export default function AdminLeadPage() {
           </div>
         </div>
 
-        <div className="overflow-x-auto rounded-3xl border border-white/10 bg-slate-900/80 shadow-xl shadow-slate-950/20">
-          <table className="min-w-full divide-y divide-white/10 text-left">
-            <thead className="bg-slate-950/95 text-slate-400 text-[13px] uppercase tracking-[0.18em]">
+        <div className="overflow-x-auto rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-950/20">
+          <table className="min-w-full divide-y divide-slate-200 text-left">
+            <thead className="bg-[#f8fafc] text-[#475569] text-xs">
               <tr>
                 <th className="px-4 py-4">Firma</th>
                 <th className="px-4 py-4">Sektör</th>
                 <th className="px-4 py-4">İlçe</th>
                 <th className="px-4 py-4">Telefon</th>
                 <th className="px-4 py-4">Web Durumu</th>
-                <th className="px-4 py-4">Lead Durumu</th>
+                <th className="px-4 py-4">Takip Durumu</th>
                 <th className="px-4 py-4">Son Görüşme</th>
                 <th className="px-4 py-4">Takip</th>
                 <th className="px-4 py-4">İşlem</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/10">
+            <tbody className="divide-y divide-slate-200">
               {filteredLeads.map((lead) => (
-                <tr key={lead.id} className="border-b border-white/5 hover:bg-white/5 transition-colors">
+                <tr key={lead.id} className="hover:bg-[#f8fafc] transition-colors">
                   <td className="px-4 py-4">
                     <div className="font-semibold text-white">{lead.name}</div>
                     {lead.notes ? <div className="mt-1 text-slate-400 text-sm truncate max-w-[220px]">{lead.notes}</div> : <div className="mt-1 text-slate-500 text-sm">Not yok</div>}
@@ -473,11 +451,11 @@ export default function AdminLeadPage() {
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
 
       {isLeadModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4">
-          <div className="w-full max-w-2xl rounded-3xl border border-white/10 bg-slate-900 p-6 shadow-2xl shadow-slate-950/60">
+          <div className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-3xl border border-white/10 bg-slate-900 p-6 shadow-2xl shadow-slate-950/60">
             <div className="flex items-center justify-between gap-4 mb-6">
               <div>
                 <h2 className="text-2xl font-black">{editingLead ? 'Firma Düzenle' : 'Yeni Firma Ekle'}</h2>
@@ -512,7 +490,7 @@ export default function AdminLeadPage() {
                 </select>
               </label>
               <label className="block">
-                <span className="text-sm text-slate-400">Lead durumu</span>
+                <span className="text-sm text-slate-400">Takip durumu</span>
                 <select value={formState.leadStatus} onChange={(e) => setFormState({ ...formState, leadStatus: e.target.value })} className="mt-2 w-full rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-3 text-sm text-white outline-none focus:border-indigo-500/40 focus:ring-2 focus:ring-indigo-500/20">
                   {LEAD_STATUSES.map((value) => (
                     <option key={value} value={value}>{value}</option>
@@ -588,6 +566,6 @@ export default function AdminLeadPage() {
           </div>
         </div>
       )}
-    </div>
+    </AdminShell>
   )
 }
