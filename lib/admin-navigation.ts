@@ -1,7 +1,8 @@
-import { Bot, ClipboardList, LayoutDashboard, Mail, Megaphone, Package, Settings2, Wallet } from 'lucide-react'
+import { Bot, ClipboardList, LayoutDashboard, Mail, Megaphone, Mic, Package, Settings2, Wallet } from 'lucide-react'
 
 export const adminViews = {
   overview: { label: 'Genel Bakış', href: '/admin', Icon: LayoutDashboard },
+  assistant: { label: 'Sesli Asistan', href: '/admin/asistan', Icon: Mic },
   campaigns: { label: 'Reklam ve Pazarlama', href: '/admin?view=campaigns', Icon: Megaphone },
   messages: { label: 'Gelen Talepler', href: '/admin?view=messages', Icon: Mail },
   leads: { label: 'Firma Takibi', href: '/admin/firmalar', Icon: ClipboardList },
@@ -12,16 +13,17 @@ export const adminViews = {
 }
 
 export type AdminView = keyof typeof adminViews
-export type AdminTab = Exclude<AdminView, 'leads'>
+export type AdminTab = Exclude<AdminView, 'leads' | 'assistant'>
 
 export const adminGroups = [
   { label: 'Müşteri Kazanımı', views: ['campaigns'] },
   { label: 'Satış ve Takip', views: ['messages', 'leads', 'chats'] },
   { label: 'Hizmet ve Teslimat', views: ['services', 'projects'] },
   { label: 'Finans', views: ['payments'] },
+  { label: 'Yönetim Araçları', views: ['assistant'] },
 ] as const
 
 export function getAdminTab(value: string | null): AdminTab {
-  if (!value || value === 'leads' || !Object.prototype.hasOwnProperty.call(adminViews, value)) return 'overview'
+  if (!value || value === 'leads' || value === 'assistant' || !Object.prototype.hasOwnProperty.call(adminViews, value)) return 'overview'
   return value as AdminTab
 }

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, Mail, Package, Wallet } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Mail, Mic, Package, Wallet } from 'lucide-react'
 import { adminViews } from '@/lib/admin-navigation'
 import type { AdminView } from '@/lib/admin-navigation'
 
@@ -27,6 +27,9 @@ export default function AdminOverview({ unread, pending, published, loading }: {
       <header className="rounded-2xl border border-[#263854] bg-[#0b1628] p-6 sm:p-8">
         <h1 id="admin-overview-title" className="text-3xl font-semibold tracking-tight text-[#fff]">Operasyon Merkezi</h1>
         <p className="mt-2 max-w-xl text-sm leading-6 text-[#becce0]">Yeni talepleri karşılayın, teklifleri hazırlayın ve ödeme bildirimlerini takip edin.</p>
+        <Link href={adminViews.assistant.href} className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#224579] px-3 py-2 text-sm font-semibold text-[#fff] hover:bg-[#2e5691]">
+          <Mic aria-hidden="true" className="h-4 w-4" /> Sesli asistanı aç
+        </Link>
       </header>
       <div>
         <h2 className="mb-3 text-xl font-semibold tracking-tight text-[#10203a]">Durum özeti</h2>
