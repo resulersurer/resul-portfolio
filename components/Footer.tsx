@@ -5,6 +5,7 @@ import { serviceOffers } from '@/lib/service-offerings'
 
 const navigation = [
   { label: 'Yazılım ürünleri', href: '/#portfolio' },
+  { label: 'Çağrı merkezi çözümleri', href: '/cozumler' },
   { label: 'Sektörel çözümler', href: '/#sectors' },
   { label: 'Kurumsal', href: '/#about' },
   { label: 'Teknoloji Blogu', href: '/blog' },

@@ -8,6 +8,7 @@ import Image from 'next/image'
 
 const links = [
   { label: 'Hizmetler', href: '/#services' },
+  { label: 'Çözümler', href: '/cozumler' },
   { label: 'Sektörler', href: '/#sectors' },
   { label: 'Ürünler', href: '/#portfolio' },
   { label: 'Kurumsal', href: '/#about' },

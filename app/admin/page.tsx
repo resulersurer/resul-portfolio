@@ -17,6 +17,7 @@ import { useAdminChats } from '@/hooks/admin/useAdminChats'
 // Components
 import AdminShell from '@/components/admin/AdminShell'
 import AdminOverview from '@/components/admin/AdminOverview'
+import { demoLeadType } from '@/lib/demo-leads'
 import { adminViews, getAdminTab } from '@/lib/admin-navigation'
 import CampaignsTab from '@/components/admin/CampaignsTab'
 import Link from 'next/link'
@@ -49,6 +50,7 @@ function DashboardContent() {
   const params = useSearchParams()
   const activeTab = getAdminTab(params.get('view'))
   const unreadOnly = activeTab === 'messages' && params.get('filter') === 'unread'
+  const demoOnly = activeTab === 'messages' && params.get('filter') === 'demo'
   const pendingOnly = activeTab === 'payments' && params.get('filter') === 'pending'
 
   const [searchQuery, setSearchQuery] = useState('')
@@ -104,7 +106,7 @@ function DashboardContent() {
     setSelectedChat(null)
     setIsEditModalOpen(false)
     setConfirmModal(current => ({ ...current, isOpen: false }))
-  }, [activeTab, unreadOnly, pendingOnly])
+  }, [activeTab, unreadOnly, pendingOnly, demoOnly])
 
   // Initial Fetch
   useEffect(() => {
@@ -121,7 +123,7 @@ function DashboardContent() {
 
   const filteredMessages = useMemo(() => {
     return messages
-      .filter(message => !unreadOnly || !message.read)
+      .filter(message => (!unreadOnly || !message.read) && (!demoOnly || message.projectType === demoLeadType))
       .filter(m => 
         m.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         m.message.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -134,7 +136,7 @@ function DashboardContent() {
         const timeB = new Date(b.createdAt).getTime()
         return sortOrder === 'newest' ? timeB - timeA : timeA - timeB
       })
-  }, [messages, searchQuery, sortOrder, unreadOnly])
+  }, [messages, searchQuery, sortOrder, unreadOnly, demoOnly])
 
   const filteredPayments = useMemo(() => {
     return payments
@@ -296,9 +298,12 @@ function DashboardContent() {
           sortOrder={sortOrder}
           setSortOrder={setSortOrder}
         />
-        {(unreadOnly || pendingOnly) && (
+        {activeTab === 'messages' && !demoOnly && (
+          <Link href="/admin?view=messages&filter=demo" className="mb-4 inline-block rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm font-semibold text-blue-800 hover:bg-blue-50">Demo talepleri</Link>
+        )}
+        {(unreadOnly || pendingOnly || demoOnly) && (
           <div className="mb-4 flex flex-wrap items-center gap-3 text-sm">
-            <span className="rounded-md bg-blue-100 px-2.5 py-1 font-semibold text-blue-800">{unreadOnly ? 'Okunmamış talepler' : 'Bekleyen bildirimler'}</span>
+            <span className="rounded-md bg-blue-100 px-2.5 py-1 font-semibold text-blue-800">{demoOnly ? 'Demo talepleri' : unreadOnly ? 'Okunmamış talepler' : 'Bekleyen bildirimler'}</span>
             <Link href={adminViews[activeTab].href} className="font-semibold text-blue-800 hover:underline">Filtreyi kaldır</Link>
           </div>
         )}
