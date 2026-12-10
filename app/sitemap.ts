@@ -76,6 +76,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     { url: `${baseUrl}/cozumler`, changeFrequency: 'monthly', priority: 0.8 },
+    ...['hizmetler', 'sektorler', 'urunler', 'kurumsal', 'iletisim'].map((slug) => ({
+      url: `${baseUrl}/${slug}`,
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+    })),
     ...services,
     ...sectorRoutes,
     ...projectRoutes,

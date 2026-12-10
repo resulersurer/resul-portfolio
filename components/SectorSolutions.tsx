@@ -33,7 +33,7 @@ export default function SectorSolutions() {
             </li>
           ))}
         </ul>
-        <a href="#contact" className="mt-6 inline-flex items-center gap-1 font-semibold text-blue-700 hover:underline">
+        <a href="/iletisim" className="mt-6 inline-flex items-center gap-1 font-semibold text-blue-700 hover:underline">
           Sektörünüzü ve ihtiyacınızı bize anlatın <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
         </a>
       </div>

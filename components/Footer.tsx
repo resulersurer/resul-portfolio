@@ -4,12 +4,12 @@ import Link from 'next/link'
 import { serviceOffers } from '@/lib/service-offerings'
 
 const navigation = [
-  { label: 'Yazılım ürünleri', href: '/#portfolio' },
+  { label: 'Yazılım ürünleri', href: '/urunler' },
   { label: 'Çağrı merkezi çözümleri', href: '/cozumler' },
-  { label: 'Sektörel çözümler', href: '/#sectors' },
-  { label: 'Kurumsal', href: '/#about' },
+  { label: 'Sektörel çözümler', href: '/sektorler' },
+  { label: 'Kurumsal', href: '/kurumsal' },
   { label: 'Teknoloji Blogu', href: '/blog' },
-  { label: 'İletişim formu', href: '/#contact' },
+  { label: 'İletişim formu', href: '/iletisim' },
 ]
 
 const profiles = [
@@ -82,7 +82,7 @@ export default function Footer() {
                 </a>
               ))}
             </address>
-            <Link href="/#contact" className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#224579] px-3.5 text-sm font-semibold text-[#fff] hover:bg-[#2e5691]">
+            <Link href="/iletisim" className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#224579] px-3.5 text-sm font-semibold text-[#fff] hover:bg-[#2e5691]">
               Teklif talebi oluştur <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0" />
             </Link>
           </div>

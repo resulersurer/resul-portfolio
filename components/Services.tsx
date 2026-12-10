@@ -39,7 +39,7 @@ export default function Services() {
             <h2 id="technology-services" className="text-3xl font-semibold tracking-tight text-[#10203a] sm:text-4xl">Teknoloji Hizmetlerimiz</h2>
             <p className="mt-3 leading-7 text-[#475569]">İşletmenize uygun hizmeti seçin, başlangıç kapsamını inceleyin ve projeniz için teklif alın.</p>
           </div>
-          <a href="#contact" className="inline-flex items-center gap-1.5 font-semibold text-blue-800 hover:underline">Projenizi anlatın <ArrowUpRight aria-hidden="true" className="h-4 w-4" /></a>
+          <a href="/iletisim" className="inline-flex items-center gap-1.5 font-semibold text-blue-800 hover:underline">Projenizi anlatın <ArrowUpRight aria-hidden="true" className="h-4 w-4" /></a>
         </header>
 
         {status === 'loading' && <p role="status" className="text-sm text-[#475569]">Hizmetler yükleniyor…</p>}
@@ -68,7 +68,7 @@ export default function Services() {
                     ) : <p className="text-base font-semibold text-[#10203a]">Kapsama göre fiyatlandırılır</p>}
                   </div>
                   <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-semibold">
-                    <a href={`/#contact?request=service&service=${encodeURIComponent(service.title)}`} className="inline-flex items-center gap-2 rounded-lg bg-[#184ca8] px-3.5 py-2.5 text-[#fff] hover:bg-[#143e88]">
+                    <a href={`/iletisim?request=service&service=${encodeURIComponent(service.title)}`} className="inline-flex items-center gap-2 rounded-lg bg-[#184ca8] px-3.5 py-2.5 text-[#fff] hover:bg-[#143e88]">
                       Teklif alın <ArrowRight aria-hidden="true" className="h-4 w-4" /><span className="sr-only"> · {title}</span>
                     </a>
                     {offer && <a href={offer.path} className="inline-flex items-center gap-1 text-blue-800 hover:underline">Hizmeti inceleyin <ArrowUpRight aria-hidden="true" className="h-4 w-4" /><span className="sr-only"> · {title}</span></a>}

@@ -187,7 +187,7 @@ export default function BlogPost({ params }: Props) {
               Küçük İşletme Çözümü
             </Link>
           </div>
-          <Link href="/#contact" className="inline-flex px-8 py-4 bg-white text-slate-900 font-bold rounded-xl hover:scale-105 transition-transform">
+          <Link href="/iletisim" className="inline-flex px-8 py-4 bg-white text-slate-900 font-bold rounded-xl hover:scale-105 transition-transform">
             Projemi Birlikte Planlayalım
           </Link>
         </aside>

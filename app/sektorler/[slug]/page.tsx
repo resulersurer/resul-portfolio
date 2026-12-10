@@ -200,9 +200,9 @@ export default function SectorPage({ params }: Props) {
       <Navigation />
 
       <article className="pt-32 sm:pt-36 lg:pt-40 pb-24 sm:pb-28 lg:pb-36 px-5 sm:px-8 lg:px-10 max-w-6xl mx-auto">
-        <Link href="/#services" className="inline-flex items-center text-indigo-400 hover:text-indigo-300 transition-colors mb-8 group text-sm font-medium">
+        <Link href="/sektorler" className="inline-flex items-center text-indigo-400 hover:text-indigo-300 transition-colors mb-8 group text-sm font-medium">
           <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
-          Hizmetlere Dön
+          Sektörlere Dön
         </Link>
 
         <header className="mb-16 lg:mb-20">
@@ -268,7 +268,7 @@ export default function SectorPage({ params }: Props) {
           <p className="text-gray-300 text-lg leading-[1.75] max-w-2xl mx-auto mb-8">
             İhtiyacınızı, mevcut sürecinizi ve yayına çıkış hedefinizi değerlendirip en hızlı uygulanabilir çözümü belirleyelim.
           </p>
-          <Link href={`/#contact?service=${encodeURIComponent(sector.h1)}`} className="inline-flex px-9 py-5 bg-white text-slate-900 font-bold rounded-xl hover:scale-105 transition-transform">
+          <Link href={`/iletisim?request=service&service=${encodeURIComponent(sector.h1)}`} className="inline-flex px-9 py-5 bg-white text-slate-900 font-bold rounded-xl hover:scale-105 transition-transform">
             {sector.cta}
           </Link>
         </section>

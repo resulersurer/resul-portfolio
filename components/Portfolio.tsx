@@ -99,7 +99,7 @@ function ProductCard({ project }: { project: Project }) {
               Ürünü inceleyin <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
               <span className="sr-only"> · {project.title}</span>
             </a>
-            <a href={`/#contact?service=${encodeURIComponent(project.title)}`} className="inline-flex min-h-10 items-center gap-1 text-blue-800 hover:underline">
+            <a href={`/iletisim?service=${encodeURIComponent(project.title)}`} className="inline-flex min-h-10 items-center gap-1 text-blue-800 hover:underline">
               Teklif alın <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0" />
               <span className="sr-only"> · {project.title}</span>
             </a>

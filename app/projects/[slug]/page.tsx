@@ -29,7 +29,7 @@ const mockCaseStudies: Record<string, any> = {
     businessResult: 'Operasyon ekibi müşteri ve görev takibini tek panelden yönetmeye başladı; manuel kontrol yükü azaldı ve süreç görünürlüğü arttı.',
     github: 'https://github.com/resulersurer',
     link: '#',
-    relatedService: '/#contact?service=Admin%20Panel%20%2F%20Dashboard',
+    relatedService: '/iletisim?service=Admin%20Panel%20%2F%20Dashboard',
   },
   'admin-panel-system': {
     title: 'Admin Panel & Dashboard Sistemi',
@@ -46,7 +46,7 @@ const mockCaseStudies: Record<string, any> = {
     businessResult: 'Yönetim paneli üzerinden operasyonel görünürlük arttı, ekipler rapor ve müşteri verilerine daha hızlı ulaşmaya başladı.',
     github: 'https://github.com/resulersurer',
     link: '#',
-    relatedService: '/#contact?service=Admin%20Panel%20%2F%20Dashboard',
+    relatedService: '/iletisim?service=Admin%20Panel%20%2F%20Dashboard',
   },
   'qr-menu-system': {
     title: 'Cloud-Based QR Menu System',
@@ -63,7 +63,7 @@ const mockCaseStudies: Record<string, any> = {
     businessResult: 'Restoranların dijitalleşme süreci hızlandı, müşteri deneyimi iyileşti ve menü baskı maliyetleri azaldı.',
     github: 'https://github.com/resulersurer',
     link: '#',
-    relatedService: '/#contact?service=İşletme%20Web%20Sitesi',
+    relatedService: '/iletisim?service=İşletme%20Web%20Sitesi',
   },
 }
 
@@ -123,7 +123,7 @@ async function getProject(slug: string) {
         github: dbProject.github || '',
         link: dbProject.link || '#',
         image: getProductCover(dbProject.id, dbProject.image),
-        relatedService: `/#contact?service=${encodeURIComponent(dbProject.title)}`,
+        relatedService: `/iletisim?service=${encodeURIComponent(dbProject.title)}`,
         isMock: false,
       }
     }
@@ -186,7 +186,7 @@ export default async function CaseStudyPage({ params }: Props) {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.ersurer.com' },
-          { '@type': 'ListItem', position: 2, name: 'Digital Products', item: 'https://www.ersurer.com/#portfolio' },
+          { '@type': 'ListItem', position: 2, name: 'Digital Products', item: 'https://www.ersurer.com/urunler' },
           { '@type': 'ListItem', position: 3, name: project.title, item: `https://www.ersurer.com/projects/${params.slug}` },
         ],
       },
@@ -204,7 +204,7 @@ export default async function CaseStudyPage({ params }: Props) {
       <Navigation />
 
       <article className="pt-32 pb-20 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
-        <Link href="/#portfolio" className="inline-flex items-center text-indigo-400 hover:text-indigo-300 transition-colors mb-12 group text-sm font-medium">
+        <Link href="/urunler" className="inline-flex items-center text-indigo-400 hover:text-indigo-300 transition-colors mb-12 group text-sm font-medium">
           <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
           Dijital Ürünlere Dön
         </Link>
@@ -322,7 +322,7 @@ export default async function CaseStudyPage({ params }: Props) {
               <Link href={project.relatedService} className="text-indigo-400 hover:text-white hover:underline font-bold transition-all text-sm block mb-4">
                 Yayın Planını Konuşalım →
               </Link>
-              <Link href="/#contact" className="inline-block w-full px-6 py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-500 transition-colors">
+              <Link href="/iletisim" className="inline-block w-full px-6 py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-500 transition-colors">
                 Projemi Birlikte Planlayalım
               </Link>
             </div>

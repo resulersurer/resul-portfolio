@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { ArrowDown, ArrowUpRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 
 export default function Hero() {
   return (
@@ -16,11 +16,11 @@ export default function Hero() {
             Kurumsal web sitelerinden operasyon panellerine, bulut altyapısından yapay zekâ otomasyonuna kadar işletmenizin ihtiyaçlarına uygun sistemler geliştiriyoruz.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <a href="#contact" className="inline-flex items-center gap-2 rounded-lg bg-[#2563eb] px-5 py-3 text-sm font-semibold text-[#fff] hover:bg-[#1d4ed8]">
+            <a href="/iletisim" className="inline-flex items-center gap-2 rounded-lg bg-[#2563eb] px-5 py-3 text-sm font-semibold text-[#fff] hover:bg-[#1d4ed8]">
               Projenizi Konuşalım <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
             </a>
-            <a href="#services" className="inline-flex items-center gap-2 rounded-lg border border-[#51617a] px-5 py-3 text-sm font-semibold text-[#f8fafc] hover:bg-[#192a43]">
-              Hizmetleri İnceleyin <ArrowDown aria-hidden="true" className="h-4 w-4" />
+            <a href="/hizmetler" className="inline-flex items-center gap-2 rounded-lg border border-[#51617a] px-5 py-3 text-sm font-semibold text-[#f8fafc] hover:bg-[#192a43]">
+              Hizmetleri İnceleyin <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </a>
           </div>
         </div>

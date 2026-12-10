@@ -98,7 +98,7 @@ function ProductCard({ product, project, onAdd, onPublish, saving }: {
               <Plus aria-hidden="true" className="h-4 w-4" /> Taslak oluştur<span className="sr-only"> · {product.title}</span>
             </button>
           ) : project.isActive ? (
-            <a href="/#portfolio" className="inline-flex items-center gap-1 py-2 text-sm font-semibold text-blue-800 hover:underline">
+            <a href="/urunler" className="inline-flex items-center gap-1 py-2 text-sm font-semibold text-blue-800 hover:underline">
               Ana sayfada gör <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
             </a>
           ) : (

@@ -254,7 +254,7 @@ export default function ServicePage({ params }: Props) {
   }
 
   const Icon = service.icon
-  const contactHref = `/#contact?request=service&service=${encodeURIComponent(service.h1)}`
+  const contactHref = `/iletisim?request=service&service=${encodeURIComponent(service.h1)}`
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -287,7 +287,7 @@ export default function ServicePage({ params }: Props) {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: 'https://www.ersurer.com' },
-          { '@type': 'ListItem', position: 2, name: 'Hizmetler', item: 'https://www.ersurer.com/#services' },
+          { '@type': 'ListItem', position: 2, name: 'Hizmetler', item: 'https://www.ersurer.com/hizmetler' },
           { '@type': 'ListItem', position: 3, name: service.h1, item: `https://www.ersurer.com/services/${service.slug}` },
         ],
       },
@@ -305,7 +305,7 @@ export default function ServicePage({ params }: Props) {
       <Navigation />
 
       <article className="pt-32 sm:pt-36 lg:pt-40 pb-24 sm:pb-28 lg:pb-36 px-5 sm:px-8 lg:px-10 max-w-6xl mx-auto">
-        <Link href="/#services" className="inline-flex items-center text-indigo-400 hover:text-indigo-300 transition-colors mb-8 group text-sm font-medium">
+        <Link href="/hizmetler" className="inline-flex items-center text-indigo-400 hover:text-indigo-300 transition-colors mb-8 group text-sm font-medium">
           <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
           Hizmetlere Dön
         </Link>
