@@ -54,12 +54,18 @@ export default function BlogIndex() {
           </div>
         </header>
         <BlogArchive posts={posts} />
-        <PageDetails
-          title="Konuya göre başlangıç rehberleri"
+<PageDetails
+          title="Yazılım yatırımı yapmadan önce doğru soruları sorun"
+          introduction="Teknoloji Blogu, iş ihtiyacını teknik bir karara dönüştürmek isteyen ekipler için rehberler sunar. Ürün fikrini ilk sürüme indirmek, otomasyon fırsatlarını değerlendirmek veya bir yönetim panelinin kapsamını çıkarmak için aşağıdaki yazılardan başlayabilirsiniz."
+          scenario={{
+            title: 'Haftalık rapor için panel mi, otomasyon mu?',
+            situation: 'Bir yönetici her cuma farklı ekiplerden tablolar topluyor. İlk aklına gelen çözüm yeni bir panel kurmak. Süreci tarif ettiğinde işin büyük bölümünün veriyi farklı dosyalardan çekip birleştirmek olduğu anlaşılıyor.',
+            outcome: 'Veriyi düzenli olarak bir araya getiren bir otomasyon ilk adım olabilir. Ekip aynı veriye gün boyu bakacak ve farklı yetkilerle karar alacaksa panel de gündeme gelir. Rehberlerimiz benzer bir projede hangi kapsamla başlamanız gerektiğini düşünmenize yardımcı olur.',
+          }}
           items={[
-            { title: "Yeni bir yazılım ürünü planlıyorum", description: "İlk sürümün kapsamını belirleyin ve temel özellikleri önceliklendirin.", href: "/blog/saas-mvp-nedir-ilk-surumde-neler-olmali" },
-            { title: "Operasyonumu otomatikleştirmek istiyorum", description: "Tekrarlanan işlerde yapay zekâ ve otomasyonun nerede kullanılabileceğini değerlendirin.", href: "/blog/ai-otomasyon-ile-hangi-isler-otomatiklesir" },
-            { title: "Yönetim paneli kurmayı düşünüyorum", description: "Geliştirmeye başlamadan önce kullanıcıları, yetkileri ve takip edilecek verileri planlayın.", href: "/blog/admin-panel-gelistirmeden-once-bilmeniz-gerekenler" },
+            { title: "Yeni bir yazılım ürünü planlıyorum", description: "İlk sürümün kapsamını belirleyin ve temel özellikleri önceliklendirin.", href: "/blog/saas-mvp-nedir-ilk-surumde-neler-olmali", linkLabel: "İlk sürüm rehberini okuyun" },
+            { title: "Operasyonumu otomatikleştirmek istiyorum", description: "Tekrarlanan işlerde yapay zekâ ve otomasyonun nerede kullanılabileceğini değerlendirin.", href: "/blog/ai-otomasyon-ile-hangi-isler-otomatiklesir", linkLabel: "Otomasyon örneklerini okuyun" },
+            { title: "Yönetim paneli kurmayı düşünüyorum", description: "Geliştirmeye başlamadan önce kullanıcıları, yetkileri ve takip edilecek verileri planlayın.", href: "/blog/admin-panel-gelistirmeden-once-bilmeniz-gerekenler", linkLabel: "Panel planlama rehberini okuyun" },
           ]}
         />
       </main>

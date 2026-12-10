@@ -43,8 +43,14 @@ export default function SolutionsPage() {
             </div>
           </div>
         </section>
-        <PageDetails
-          title="Örnek çağrı akışı"
+<PageDetails
+          title="Sesli yapay zekâ çağrı merkezinde nasıl çalışır?"
+          introduction="Sesli asistan, telefonda söylenen talebi anlayıp işletmenizin tanımladığı kurallara göre yanıt veren bir sistemdir. Sık sorulan soruları karşılayabilir, randevu isteğini kaydedebilir veya ekip müdahalesi gereken görüşmeyi aktarabilir. Hangi adımların otomatik yürütüleceği çağrı senaryosuna ve kullanılan sistemlere bağlıdır."
+          scenario={{
+            title: 'Mesai dışında gelen teknik servis araması',
+            situation: 'Bir müşteri akşam saatlerinde ekipman arızasını bildirmek için arıyor. Asistan işletmeyi tanıtıyor, arıza konusunu ve geri dönüş için gerekli bilgileri alıyor.',
+            outcome: 'Tanımlı bir acil durum kuralı varsa aramayı nöbetçi ekibe aktarabiliyor. Diğer talepler geri arama listesine alınabiliyor. Demo görüşmesinde bu akışı örnek bir aramayla deneyebilir, hangi bilgilerin alınacağını ve ekibin hangi noktada devreye gireceğini belirleyebilirsiniz.',
+          }}
           items={[
             { title: "Aramayı karşılayın", description: "Asistan işletmenizi tanıtır ve arayan kişinin randevu, bilgi veya destek talebini belirler." },
             { title: "Talebi işleyin", description: "Tanımladığınız senaryoya göre soruyu yanıtlar veya ekibin dönüş yapabilmesi için talebi kaydeder." },

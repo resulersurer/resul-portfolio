@@ -18,8 +18,14 @@ export default function Page() {
   return (
     <CompanyPage title="Kuruluma hazır yazılım ürünleri" description={description}>
       <Portfolio />
-      <PageDetails
-        title="Ürün seçiminden kuruluma"
+<PageDetails
+        title="Hazır yazılımı işinizde nasıl kullanırsınız?"
+        introduction="Hazır yazılım ürünü, müşteri takibi, randevu veya destek gibi belirli bir iş için geliştirilmiş temel bir sistemdir. Ürün seçerken ekibin günlük işini hangi özelliklerin karşılayacağına, hangi bağlantıların ve uyarlamaların kurulumda gerekeceğine bakın."
+        scenario={{
+          title: 'Teklif dosyalarından satış takibine',
+          situation: 'Bir satış ekibi teklifleri ayrı dosyalarda tutuyor. Hafta sonunda yönetici hangi teklifin yanıt beklediğini öğrenmek için ekipteki herkese tek tek soruyor.',
+          outcome: 'Hazır bir CRM ve teklif sistemiyle her fırsat, sorumlusu ve sonraki adımıyla birlikte tek yerde izlenebilir. Teklif isterken kaç kişinin sistemi kullanacağını, mevcut kayıtların nerede olduğunu ve kimlerin fiyatları görebileceğini belirtmek kurulum kapsamını netleştirir.',
+        }}
         items={[
           { title: "İş akışınıza uygun ürünü seçin", description: "Temel özellikleri karşılaştırın ve ekibinizin günlük kullanımına uygun ürünü belirleyin." },
           { title: "Kurulum kapsamını netleştirin", description: "Kullanıcı rolleri, marka uyarlaması, veri aktarımı ve entegrasyon ihtiyaçlarını görüşelim." },

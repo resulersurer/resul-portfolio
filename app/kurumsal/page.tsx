@@ -18,8 +18,14 @@ export default function Page() {
   return (
     <CompanyPage title="Ersürer Yazılım ve Teknoloji" description={description}>
       <About />
-      <PageDetails
-        title="Projelerde çalışma ilkelerimiz"
+<PageDetails
+        title="Bir yazılım projesinde nasıl çalışıyoruz?"
+        introduction="Ersürer Yazılım ve Teknoloji, işletmeler için web siteleri, yönetim panelleri ve otomasyon çözümleri geliştirir. Görüşmelerde önce ekibin bugün işi nasıl yürüttüğünü dinleriz. Ardından ilk sürümün hangi sorunu çözeceğini ve teslimde bunu nasıl kontrol edeceğimizi belirleriz."
+        scenario={{
+          title: 'Yeni bir müşteri portalının ilk sürümü',
+          situation: 'Bir hizmet şirketi müşterilerine belgelerini görebilecekleri, destek talebi açabilecekleri ve ödeme durumunu izleyebilecekleri bir portal sunmak istiyor. Görüşmede ekibin en çok zamanını durum güncellemesi için gelen e-postaların aldığı ortaya çıkıyor.',
+          outcome: 'İlk sürümde müşterinin talep durumunu görmesi ve ekibin panelden güncelleme yapması ele alınabilir. Pilot kullanımda erişim yetkileri ve bildirim senaryoları kontrol edilir. Belge ve ödeme modülleri, ilk sürüm kullanıldıktan sonra yeniden önceliklendirilebilir.',
+        }}
         items={[
           { title: "Kapsamı yazılı hale getiririz", description: "Proje hedeflerini, ilk sürümün kapsamını ve teslim ölçütlerini işe başlamadan netleştiririz." },
           { title: "Kararları iş akışına göre veririz", description: "Teknoloji ve entegrasyon seçimlerini ekibinizin kullanım şekli, mevcut altyapı ve bakım ihtiyaçlarına göre değerlendiririz." },

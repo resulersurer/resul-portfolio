@@ -18,8 +18,14 @@ export default function Page() {
   return (
     <CompanyPage title="Projenizi konuşalım" description={description}>
       <Contact />
-      <PageDetails
-        title="Talebinizden sonra süreç nasıl ilerler?"
+<PageDetails
+        title="İlk görüşmeye hangi bilgilerle başlayabiliriz?"
+        introduction="İletişim formunu yeni yazılım geliştirme, hazır ürün kurulumu veya mevcut sisteminizin iyileştirilmesi için kullanabilirsiniz. Günlük işten bir örnek, sürece dahil ekipler ve beklediğiniz değişim ilk değerlendirme için iyi bir başlangıç sağlar."
+        scenario={{
+          title: '“Bir yönetim paneli istiyoruz” talebini somutlaştırmak',
+          situation: 'Bir operasyon sorumlusu farklı şubelerdeki siparişleri izlemek istiyor. Mesajında dört şubeden her gün ayrı tablo aldığını ve haftalık rapor için bu dosyaları birleştirdiğini anlatıyor.',
+          outcome: 'Bu bilgiyle ilk görüşmede sipariş verisinin nerede tutulduğunu, şubelerin hangi kayıtları görmesi gerektiğini ve yöneticinin hangi rapora ihtiyaç duyduğunu konuşabiliriz. Bu ayrıntılar geliştirme ve entegrasyon teklifinin kapsamını belirlemeye yardım eder.',
+        }}
         items={[
           { title: "İhtiyacı değerlendiriyoruz", description: "Paylaştığınız hedefi, kullandığınız araçları ve proje takvimini inceliyoruz." },
           { title: "Gerekirse ayrıntıları görüşüyoruz", description: "Kullanıcı sayısı, entegrasyonlar ve ilk sürüm öncelikleri için ek bilgi isteyebiliriz." },
