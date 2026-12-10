@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import PageDetails from '@/components/PageDetails'
 import CompanyPage from '@/components/CompanyPage'
 import About from '@/components/About'
 
@@ -17,6 +18,15 @@ export default function Page() {
   return (
     <CompanyPage title="Ersürer Yazılım ve Teknoloji" description={description}>
       <About />
+      <PageDetails
+        title="Projelerde çalışma ilkelerimiz"
+        items={[
+          { title: "Kapsamı yazılı hale getiririz", description: "Proje hedeflerini, ilk sürümün kapsamını ve teslim ölçütlerini işe başlamadan netleştiririz." },
+          { title: "Kararları iş akışına göre veririz", description: "Teknoloji ve entegrasyon seçimlerini ekibinizin kullanım şekli, mevcut altyapı ve bakım ihtiyaçlarına göre değerlendiririz." },
+          { title: "Yayına geçişi planlarız", description: "Test senaryolarını ve kullanıcı erişimlerini netleştirir, teslimde kurulum ve kullanım bilgilerini paylaşırız." },
+        ]}
+        action={{ label: "Birlikte çalışmayı konuşalım", href: "/iletisim" }}
+      />
     </CompanyPage>
   )
 }

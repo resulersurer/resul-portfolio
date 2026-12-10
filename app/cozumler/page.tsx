@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import PageDetails from '@/components/PageDetails'
 import Image from 'next/image'
 import { CalendarDays, PhoneIncoming, Workflow } from 'lucide-react'
 import Navigation from '@/components/Navigation'
@@ -42,6 +43,19 @@ export default function SolutionsPage() {
             </div>
           </div>
         </section>
+        <PageDetails
+          title="Örnek çağrı akışı"
+          items={[
+            { title: "Aramayı karşılayın", description: "Asistan işletmenizi tanıtır ve arayan kişinin randevu, bilgi veya destek talebini belirler." },
+            { title: "Talebi işleyin", description: "Tanımladığınız senaryoya göre soruyu yanıtlar veya ekibin dönüş yapabilmesi için talebi kaydeder." },
+            { title: "Gerektiğinde ekibe aktarın", description: "Belirlenen konularda görüşmeyi ilgili ekibe yönlendirir veya geri arama talebi alır." },
+          ]}
+          questions={[
+            { question: "Demo görüşmesinde neyi değerlendirebiliriz?", answer: "İşletmenizden örnek bir çağrı üzerinden karşılama, bilgi toplama ve insana aktarım adımlarını değerlendirebiliriz." },
+            { question: "Mevcut takvim veya CRM ile çalışır mı?", answer: "Entegrasyon imkânı kullandığınız sistemin API ve erişim seçeneklerine göre değerlendirilir." },
+          ]}
+          action={{ label: "Demo talep edin", href: "#demo" }}
+        />
       </main>
       <Footer />
     </>

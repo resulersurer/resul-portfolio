@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import PageDetails from '@/components/PageDetails'
 import BlogArchive from '@/components/BlogArchive'
 import Navigation from '@/components/Navigation'
 import Footer from '@/components/Footer'
@@ -53,6 +54,14 @@ export default function BlogIndex() {
           </div>
         </header>
         <BlogArchive posts={posts} />
+        <PageDetails
+          title="Konuya göre başlangıç rehberleri"
+          items={[
+            { title: "Yeni bir yazılım ürünü planlıyorum", description: "İlk sürümün kapsamını belirleyin ve temel özellikleri önceliklendirin.", href: "/blog/saas-mvp-nedir-ilk-surumde-neler-olmali" },
+            { title: "Operasyonumu otomatikleştirmek istiyorum", description: "Tekrarlanan işlerde yapay zekâ ve otomasyonun nerede kullanılabileceğini değerlendirin.", href: "/blog/ai-otomasyon-ile-hangi-isler-otomatiklesir" },
+            { title: "Yönetim paneli kurmayı düşünüyorum", description: "Geliştirmeye başlamadan önce kullanıcıları, yetkileri ve takip edilecek verileri planlayın.", href: "/blog/admin-panel-gelistirmeden-once-bilmeniz-gerekenler" },
+          ]}
+        />
       </main>
       <Footer />
     </>
