@@ -8,6 +8,35 @@ type ContactNotification = {
   message: string
 }
 
+export async function sendTelegramLeadNotification(source: string, topic?: string | null) {
+  if (process.env.NOTIFICATION_CHANNEL !== 'telegram') return
+
+  const token = process.env.TELEGRAM_BOT_TOKEN?.trim()
+  const chatId = process.env.TELEGRAM_CHAT_ID?.trim()
+  if (!token || !chatId) return
+
+  const inbox = source === 'İletişim formu' ? '/admin?view=messages' : '/admin?view=messages&filter=demo'
+  const text = [
+    'Yeni müşteri talebi',
+    `Kaynak: ${source}`,
+    topic ? `Hizmet: ${topic.replace(/\s+/g, ' ').trim().slice(0, 120)}` : '',
+    `https://www.ersurer.com${inbox}`,
+  ].filter(Boolean).join('\n')
+
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, text, link_preview_options: { is_disabled: true } }),
+      signal: AbortSignal.timeout(4000),
+    })
+
+    if (!response.ok) console.error('Telegram bildirimi gönderilemedi. HTTP', response.status)
+  } catch {
+    console.error('Telegram bildirim servisine ulaşılamadı.')
+  }
+}
+
 const hasWhatsAppConfig = () =>
   Boolean(
     process.env.WHATSAPP_ACCESS_TOKEN &&
@@ -96,6 +125,11 @@ const sendSmsMessage = async (text: string) => {
 }
 
 export const sendContactNotification = async (contact: ContactNotification) => {
+  if (process.env.NOTIFICATION_CHANNEL === 'telegram') {
+    await sendTelegramLeadNotification('İletişim formu', contact.projectType)
+    return
+  }
+
   const text = formatContactMessage(contact)
 
   try {

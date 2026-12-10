@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { prisma } from '@/lib/prisma'
 import { demoLeadType } from '@/lib/demo-leads'
+import { sendTelegramLeadNotification } from '@/lib/notifications'
 
 export function parseDemoLead(body: unknown) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null
@@ -26,9 +27,15 @@ export async function saveDemoLead(lead: NonNullable<ReturnType<typeof parseDemo
     subject: lead.useCase || demoLeadType,
     message: [`Şirket: ${lead.company}`, `Kaynak: ${source}`, lead.message].filter(Boolean).join('\n\n'),
   }
-  if (!key) return (await prisma.contactMessage.create({ data, select: { id: true } })).id
+  const notificationSource = source === 'Web formu' ? 'Çözümler demo formu' : 'Lead entegrasyonu'
+  if (!key) {
+    const { id } = await prisma.contactMessage.create({ data, select: { id: true } })
+    await sendTelegramLeadNotification(notificationSource, lead.useCase || demoLeadType)
+    return id
+  }
 
   const id = createHash('sha256').update(`ersurer-demo:${key}`).digest('hex')
-  await prisma.contactMessage.createMany({ data: [{ ...data, id }], skipDuplicates: true })
+  const { count } = await prisma.contactMessage.createMany({ data: [{ ...data, id }], skipDuplicates: true })
+  if (count > 0) await sendTelegramLeadNotification(notificationSource, lead.useCase || demoLeadType)
   return id
 }
