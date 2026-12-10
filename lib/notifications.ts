@@ -1,14 +1,19 @@
 type ContactNotification = {
+  id?: string
   name: string
   email?: string | null
-  phone: string
+  phone?: string | null
+  subject?: string | null
   projectType?: string | null
   budget?: string | null
   timeline?: string | null
   message: string
 }
 
-export async function sendTelegramLeadNotification(source: string, topic?: string | null) {
+export async function sendTelegramLeadNotification(
+  source: 'İletişim formu' | 'Çözümler demo formu' | 'Lead entegrasyonu',
+  lead: ContactNotification & { company?: string | null },
+) {
   if (process.env.NOTIFICATION_CHANNEL !== 'telegram') return
 
   const token = process.env.TELEGRAM_BOT_TOKEN?.trim()
@@ -19,19 +24,41 @@ export async function sendTelegramLeadNotification(source: string, topic?: strin
   const text = [
     'Yeni müşteri talebi',
     `Kaynak: ${source}`,
-    topic ? `Hizmet: ${topic.replace(/\s+/g, ' ').trim().slice(0, 120)}` : '',
+    lead.id && `Talep no: ${lead.id}`,
+    `Ad soyad: ${lead.name}`,
+    lead.company && `Şirket: ${lead.company}`,
+    lead.email && `E-posta: ${lead.email}`,
+    lead.phone && `Telefon: ${lead.phone}`,
+    lead.projectType && `Proje türü: ${lead.projectType}`,
+    lead.subject && lead.subject !== lead.projectType && `Konu: ${lead.subject}`,
+    lead.budget && `Bütçe: ${lead.budget}`,
+    lead.timeline && `Zaman planı: ${lead.timeline}`,
     `https://www.ersurer.com${inbox}`,
+    lead.message && `\nTalep ayrıntıları\n${lead.message}`,
   ].filter(Boolean).join('\n')
 
   try {
-    const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text, link_preview_options: { is_disabled: true } }),
-      signal: AbortSignal.timeout(4000),
-    })
+    // Count UTF-16 units for the fast path and keep surrogate pairs intact when splitting.
+    const parts = text.length <= 3900 ? [text] : text.match(/[\s\S]{1,1950}/gu) ?? []
 
-    if (!response.ok) console.error('Telegram bildirimi gönderilemedi. HTTP', response.status)
+    const signal = AbortSignal.timeout(8000)
+    for (const [index, part] of parts.entries()) {
+      const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: parts.length === 1 ? part : `Talep ${lead.id ?? ''} · Bölüm ${index + 1}/${parts.length}\n${part}`,
+          link_preview_options: { is_disabled: true },
+        }),
+        signal,
+      })
+
+      if (!response.ok) {
+        console.error('Telegram bildirimi gönderilemedi. HTTP', response.status)
+        return
+      }
+    }
   } catch {
     console.error('Telegram bildirim servisine ulaşılamadı.')
   }
@@ -126,7 +153,7 @@ const sendSmsMessage = async (text: string) => {
 
 export const sendContactNotification = async (contact: ContactNotification) => {
   if (process.env.NOTIFICATION_CHANNEL === 'telegram') {
-    await sendTelegramLeadNotification('İletişim formu', contact.projectType)
+    await sendTelegramLeadNotification('İletişim formu', contact)
     return
   }
 

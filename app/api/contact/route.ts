@@ -27,15 +27,7 @@ export async function POST(request: NextRequest) {
       },
     })
 
-    await sendContactNotification({
-      name,
-      email,
-      phone,
-      projectType,
-      budget,
-      timeline,
-      message,
-    })
+    await sendContactNotification(contactMessage)
 
     return NextResponse.json(
       { success: true, message: contactMessage },

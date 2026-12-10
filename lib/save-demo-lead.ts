@@ -28,14 +28,15 @@ export async function saveDemoLead(lead: NonNullable<ReturnType<typeof parseDemo
     message: [`Şirket: ${lead.company}`, `Kaynak: ${source}`, lead.message].filter(Boolean).join('\n\n'),
   }
   const notificationSource = source === 'Web formu' ? 'Çözümler demo formu' : 'Lead entegrasyonu'
+  const notification = { ...lead, subject: lead.useCase, projectType: demoLeadType }
   if (!key) {
     const { id } = await prisma.contactMessage.create({ data, select: { id: true } })
-    await sendTelegramLeadNotification(notificationSource, lead.useCase || demoLeadType)
+    await sendTelegramLeadNotification(notificationSource, { ...notification, id })
     return id
   }
 
   const id = createHash('sha256').update(`ersurer-demo:${key}`).digest('hex')
   const { count } = await prisma.contactMessage.createMany({ data: [{ ...data, id }], skipDuplicates: true })
-  if (count > 0) await sendTelegramLeadNotification(notificationSource, lead.useCase || demoLeadType)
+  if (count > 0) await sendTelegramLeadNotification(notificationSource, { ...notification, id })
   return id
 }
