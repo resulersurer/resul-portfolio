@@ -284,3 +284,9 @@ button.gradient-bg:hover {
   outline: 2px solid #93c5fd;
   outline-offset: 1px;
 }
+
+#admin-password {
+  border-color: #aebed4 !important;
+  border-radius: 8px !important;
+  box-shadow: none;
+}

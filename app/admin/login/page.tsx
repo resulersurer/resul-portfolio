@@ -1,19 +1,24 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Lock, Eye, EyeOff, ShieldCheck, ArrowRight, Loader2, AlertCircle } from 'lucide-react'
+import { AlertCircle, ArrowLeft, ArrowRight, Eye, EyeOff, Loader2, LockKeyhole } from 'lucide-react'
+
+const focusStyle = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2456a6]'
 
 export default function AdminLogin() {
+  const router = useRouter()
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const router = useRouter()
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (loading) return
+
     setLoading(true)
     setError('')
 
@@ -27,123 +32,97 @@ export default function AdminLogin() {
       if (response.ok) {
         router.push('/admin')
         router.refresh()
-      } else {
-        const data = await response.json()
-        setError(data.error || 'Giriş yetkisi reddedildi')
+        return
       }
+
+      const data = await response.json().catch(() => null)
+      setError(typeof data?.error === 'string' ? data.error : 'Giriş yapılamadı. Lütfen tekrar deneyin.')
     } catch {
-      setError('Sistem hatası. Lütfen daha sonra tekrar deneyin.')
+      setError('Bağlantı kurulamadı. Lütfen tekrar deneyin.')
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-950 px-4 relative overflow-hidden">
-      {/* Background Orbs */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-indigo-500/10 rounded-full blur-[120px] -z-10 animate-pulse" />
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-[120px] -z-10 animate-pulse" style={{ animationDelay: '2s' }} />
-
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="max-w-md w-full"
-      >
-        <div className="text-center mb-10">
-          <motion.div 
-            initial={{ scale: 0.5, rotate: -10 }}
-            animate={{ scale: 1, rotate: 0 }}
-            className="w-20 h-20 bg-indigo-600 rounded-[2rem] flex items-center justify-center mx-auto mb-6 shadow-2xl shadow-indigo-500/30"
-          >
-            <ShieldCheck className="w-10 h-10 text-white" />
-          </motion.div>
-          <h1 className="text-3xl font-black text-white tracking-tight mb-2">Güvenli Erişim</h1>
-          <p className="text-slate-400 font-medium">Yönetici panelini görüntülemek için şifrenizi girin</p>
+    <main className="flex min-h-dvh items-center justify-center bg-[#eef3f9] px-4 py-8 text-[#10203a] sm:px-8 sm:py-12">
+      <div className="w-full max-w-5xl overflow-hidden rounded-2xl border border-[#d5e0ee] bg-[#ffffff] shadow-[0_24px_64px_rgba(16,32,58,0.11)] lg:grid lg:grid-cols-[0.95fr_1.05fr]">
+        <div className="relative isolate flex flex-col justify-between gap-12 overflow-hidden bg-[#0b1628] p-6 text-[#f8fafc] sm:p-10 lg:min-h-[520px]">
+          <div aria-hidden="true" className="absolute inset-0 -z-10 hidden lg:block">
+            <Image src="/images/enterprise-technology.webp" alt="" fill sizes="480px" className="object-cover object-center" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#0b1628] via-[#0b1628]/80 to-[#0b1628]" />
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#ffffff]">
+              <Image src="/images/logo2.png" alt="" width={26} height={27} className="object-contain" />
+            </span>
+            <span className="text-sm font-semibold leading-snug sm:text-base">Ersürer Yazılım ve Teknoloji</span>
+          </div>
+          <div className="hidden max-w-xs lg:block">
+            <p className="text-3xl font-semibold tracking-tight">Operasyon Merkezi</p>
+            <p className="mt-3 text-sm leading-6 text-[#dbe7fa]">Müşteri taleplerini, ürünleri ve hizmetleri tek panelden yönetin.</p>
+          </div>
         </div>
 
-        <div className="p-1 pr-1 bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-cyan-500/20 rounded-[2.5rem]">
-          <div className="bg-slate-900/90 backdrop-blur-3xl rounded-[2.4rem] p-10 border border-white/5 shadow-2xl relative overflow-hidden">
-            <form onSubmit={handleSubmit} className="space-y-8">
-              <div className="space-y-4">
-                <div className="flex justify-between items-end px-1">
-                  <label htmlFor="password" className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
-                    Yönetici Şifresi
-                  </label>
-                </div>
-                <div className="relative group">
-                  <div className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors">
-                    <Lock size={18} />
-                  </div>
+        <div className="flex flex-col justify-center px-6 py-9 sm:p-12 lg:p-14">
+          <div className="mx-auto w-full max-w-sm">
+            <div className="mb-5 inline-flex rounded-lg border border-[#cbdaf0] bg-[#edf4ff] p-3 text-[#204b8c]">
+              <LockKeyhole size={20} aria-hidden="true" />
+            </div>
+            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Yönetici girişi</h1>
+            <p className="mt-3 text-base leading-7 text-[#475569]">Yönetim paneline erişmek için şifrenizi girin.</p>
+
+            <form onSubmit={handleSubmit} className="mt-8 space-y-5" aria-busy={loading}>
+              <div>
+                <label htmlFor="admin-password" className="block text-sm font-semibold">Yönetici şifresi</label>
+                <div className="relative mt-2">
                   <input
                     type={showPassword ? 'text' : 'password'}
-                    id="password"
+                    id="admin-password"
+                    name="password"
+                    autoComplete="current-password"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={event => setPassword(event.target.value)}
+                    aria-describedby={error ? 'admin-login-error' : undefined}
                     required
-                    className="w-full pl-14 pr-14 py-4 bg-white/5 border border-white/10 rounded-2xl text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all hover:bg-white/10 font-medium"
-                    placeholder="••••••••••••"
+                    className="min-h-12 w-full border px-3.5 py-3 pr-14 text-base"
                   />
                   <button
                     type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white transition-colors"
+                    aria-label={showPassword ? 'Şifreyi gizle' : 'Şifreyi göster'}
+                    aria-controls="admin-password"
+                    onClick={() => setShowPassword(current => !current)}
+                    className={`absolute inset-y-0 right-1.5 my-auto inline-flex h-10 w-10 items-center justify-center rounded-md text-[#475569] hover:bg-[#edf4ff] hover:text-[#204b8c] ${focusStyle}`}
                   >
-                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    {showPassword ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}
                   </button>
                 </div>
               </div>
 
-              <AnimatePresence>
-                {error && (
-                  <motion.div 
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className="p-4 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-center gap-3 text-red-400 text-sm font-bold"
-                  >
-                    <AlertCircle size={16} />
-                    {error}
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              {error && (
+                <p id="admin-login-error" role="alert" className="flex items-start gap-2 rounded-lg border border-[#f4c5c5] bg-[#fff2f2] px-3.5 py-3 text-sm leading-6 text-[#8c2020]">
+                  <AlertCircle size={17} className="mt-0.5 shrink-0" aria-hidden="true" />
+                  {error}
+                </p>
+              )}
 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full group relative overflow-hidden py-4 px-6 gradient-bg text-white font-black rounded-2xl shadow-xl shadow-indigo-500/20 transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
+                className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#184ca8] px-5 py-3 text-sm font-semibold text-[#ffffff] hover:bg-[#143e88] disabled:bg-[#334e77] ${focusStyle}`}
               >
-                <div className="relative z-10 flex items-center justify-center gap-2">
-                  {loading ? (
-                    <>
-                      <Loader2 size={20} className="animate-spin" />
-                      Doğrulanıyor...
-                    </>
-                  ) : (
-                    <>
-                      Giriş Yap
-                      <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
-                    </>
-                  )}
-                </div>
-                <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
+                {loading ? <><Loader2 size={18} className="motion-safe:animate-spin" aria-hidden="true" /> Giriş yapılıyor…</> : <>Giriş yap <ArrowRight size={18} aria-hidden="true" /></>}
               </button>
             </form>
 
-            <div className="mt-10 text-center">
-              <button 
-                onClick={() => router.push('/')}
-                className="text-xs font-bold text-slate-500 hover:text-indigo-400 transition-colors uppercase tracking-widest"
-              >
-                Siteye Geri Dön
-              </button>
+            <div className="mt-7 border-t border-[#d5e0ee] pt-4">
+              <Link href="/" className={`inline-flex min-h-10 items-center gap-2 rounded-sm text-sm font-semibold text-[#204b8c] hover:underline ${focusStyle}`}>
+                <ArrowLeft size={16} aria-hidden="true" /> Ana siteye dön
+              </Link>
             </div>
           </div>
         </div>
-        
-        <p className="text-center mt-8 text-xs text-slate-600 font-medium">
-          © {new Date().getFullYear()} Ersürer Product Studio Admin
-        </p>
-      </motion.div>
-    </div>
+      </div>
+    </main>
   )
 }
