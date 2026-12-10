@@ -21,10 +21,10 @@ export default function PageDetails({ title, introduction, scenario, items, ques
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <h2 className="mb-6 text-3xl font-semibold tracking-tight text-[#10203a] sm:text-4xl">{title}</h2>
         <p className="mb-8 max-w-3xl leading-7 text-[#475569]">{introduction}</p>
-        <article className="mb-6 rounded-2xl bg-[#10203a] p-6 text-white sm:p-8">
-          <p className="mb-2 text-sm font-medium text-blue-200">Örnek senaryo</p>
-          <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">{scenario.title}</h3>
-          <div className="mt-4 grid gap-4 leading-7 text-slate-200 md:grid-cols-2 md:gap-8">
+        <article className="mb-6 rounded-2xl border border-[#cbdaf0] border-l-4 border-l-[#2456a6] bg-[#edf4ff] p-6 sm:p-8">
+          <p className="mb-2 text-sm font-semibold text-[#204b8c]">Örnek senaryo</p>
+          <h3 className="text-balance text-xl font-semibold tracking-tight text-[#10203a] sm:text-2xl">{scenario.title}</h3>
+          <div className="mt-4 grid gap-4 text-base leading-7 text-[#334155] md:grid-cols-2 md:gap-8">
             <p>{scenario.situation}</p>
             <p>{scenario.outcome}</p>
           </div>
@@ -33,7 +33,7 @@ export default function PageDetails({ title, introduction, scenario, items, ques
           {items.map(item => (
             <li key={item.title} className="rounded-2xl border border-slate-200 bg-white p-6">
               <h3 className="text-lg font-semibold text-[#10203a]">{item.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-[#475569]">{item.description}</p>
+              <p className="mt-2 text-base leading-7 text-[#475569]">{item.description}</p>
               {item.href && (
                 <Link href={item.href} className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-800 hover:underline">
                   {item.linkLabel ?? item.title} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -49,14 +49,14 @@ export default function PageDetails({ title, introduction, scenario, items, ques
               {questions.map(({ question, answer }) => (
                 <details key={question} className="py-4">
                   <summary className="cursor-pointer font-semibold text-[#10203a] hover:text-blue-800">{question}</summary>
-                  <p className="mt-2 text-sm leading-6 text-[#475569]">{answer}</p>
+                  <p className="mt-2 text-base leading-7 text-[#475569]">{answer}</p>
                 </details>
               ))}
             </div>
           </div>
         )}
         {action && (
-          <Link href={action.href} className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#10203a] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1d3557]">
+          <Link href={action.href} className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#10203a] px-5 py-3 text-sm font-semibold text-[#ffffff] hover:bg-[#1d3557] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2456a6]">
             {action.label} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         )}
