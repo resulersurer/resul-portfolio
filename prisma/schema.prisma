@@ -119,3 +119,19 @@ model Campaign {
   budget    Int      @default(0)
   createdAt DateTime @default(now())
 }
+
+model SatisfactionSurvey {
+  id             String   @id @default(uuid())
+  token          String   @unique @default(uuid())
+  customerName   String
+  customerEmail  String
+  projectName    String
+  rating         Int?
+  comment        String?
+  allowPublish   Boolean  @default(false)
+  isPublished    Boolean  @default(false)
+  sentAt         DateTime?
+  completedAt    DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
