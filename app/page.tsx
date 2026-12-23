@@ -7,6 +7,7 @@ import Navigation from '@/components/Navigation'
 import About from '@/components/About'
 import Contact from '@/components/Contact'
 import Footer from '@/components/Footer'
+import CustomerFeedback from '@/components/CustomerFeedback'
 
 const brand = 'Ersürer Yazılım ve Teknoloji'
 const title = `${brand} | Kurumsal Teknoloji Çözümleri`
@@ -57,6 +58,7 @@ export default function Home() {
         <SectorSolutions />
         <Portfolio />
         <About />
+        <CustomerFeedback />
         <Contact />
       </main>
       <Footer />
