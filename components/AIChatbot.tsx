@@ -21,10 +21,12 @@ const QUICK_QUESTIONS = [
 
 export default function AIChatbot() {
   const pathname = usePathname()
-  return pathname === '/admin' || pathname.startsWith('/admin/') ? null : <PublicChatbot />
+  return pathname === '/admin' || pathname.startsWith('/admin/') || pathname.startsWith('/anket/') ? null : <PublicChatbot />
 }
 
 function PublicChatbot() {
+  const pathname = usePathname()
+  const [readingFeedback, setReadingFeedback] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
   const [inputValue, setInputValue] = useState('')
@@ -42,6 +44,17 @@ function PublicChatbot() {
 
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const chatWindowRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const feedback = document.getElementById('musteri-memnuniyeti')
+    if (!feedback || !('IntersectionObserver' in window)) return
+    const observer = new IntersectionObserver(([entry]) => setReadingFeedback(entry.isIntersecting))
+    observer.observe(feedback)
+    return () => {
+      observer.disconnect()
+      setReadingFeedback(false)
+    }
+  }, [pathname])
 
   // Initialize state from sessionStorage
   useEffect(() => {
@@ -244,7 +257,7 @@ function PublicChatbot() {
       {/* Floating Action Button & Onboarding Tooltip */}
       <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end pointer-events-none">
         <AnimatePresence>
-          {showTooltip && !isOpen && (
+          {showTooltip && !isOpen && !readingFeedback && (
             <motion.div
               initial={{ opacity: 0, y: 15, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}

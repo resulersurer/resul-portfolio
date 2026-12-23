@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Analytics } from '@vercel/analytics/next'
+import SiteAnalytics from '@/components/SiteAnalytics'
 import { Inter } from 'next/font/google'
 import dynamic from 'next/dynamic'
 import './globals.css'
@@ -93,7 +93,7 @@ export default function RootLayout({
       <body className={`${inter.variable} font-sans`}>
         {children}
         <AIChatbot />
-        <Analytics />
+        <SiteAnalytics />
       </body>
     </html>
   )

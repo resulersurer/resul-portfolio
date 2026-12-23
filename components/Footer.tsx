@@ -8,6 +8,7 @@ const navigation = [
   { label: 'Çağrı merkezi çözümleri', href: '/cozumler' },
   { label: 'Sektörel çözümler', href: '/sektorler' },
   { label: 'Kurumsal', href: '/kurumsal' },
+  { label: 'Müşteri memnuniyeti', href: '/#musteri-memnuniyeti' },
   { label: 'Teknoloji Blogu', href: '/blog' },
   { label: 'İletişim formu', href: '/iletisim' },
 ]

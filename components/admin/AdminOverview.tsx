@@ -7,7 +7,7 @@ import type { AdminView } from '@/lib/admin-navigation'
 const workflow: { label: string; description: string; views: AdminView[] }[] = [
   { label: 'Müşteri kazanımı', description: 'Kampanyaların kanallarını, bütçelerini ve durumlarını planlayın.', views: ['campaigns'] },
   { label: 'Talep, takip ve teklif', description: 'Talepleri inceleyin, teklif hazırlayın ve firma görüşmelerini takip edin.', views: ['messages', 'leads', 'chats'] },
-  { label: 'Hizmet ve teslimat', description: 'Hizmet fiyatlarını, ürünleri ve yayındaki portföyü yönetin.', views: ['services', 'projects'] },
+  { label: 'Hizmet ve teslimat', description: 'Hizmetleri ve ürünleri yönetin, teslim sonrası anket gönderin.', views: ['services', 'projects', 'surveys'] },
   { label: 'Ödeme kontrolü', description: 'Gelen ödeme bildirimlerini inceleyin ve durumlarını güncelleyin.', views: ['payments'] },
 ]
 
